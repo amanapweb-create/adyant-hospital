@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import {
   Phone,
@@ -18,16 +17,21 @@ import {
   Award,
   Building2,
   Users,
-  BedDouble,
   Menu,
   X,
   ArrowRight,
-  Star,
   LayoutDashboard,
   UserPlus,
   ExternalLink,
   MessageCircle,
-  Activity
+  Activity,
+  Lock,
+  LogOut,
+  Copy,
+  Check,
+  Sparkles,
+  KeyRound,
+  AlertCircle
 } from 'lucide-react';
 
 const INITIAL_DOCTORS = [
@@ -124,38 +128,49 @@ const DEPARTMENTS = [
   {
     title: 'Gynecology & Obstetrics',
     desc: 'Comprehensive maternal care, high-risk pregnancy management, painless delivery, and women wellness.',
-    icon: HeartPulse
+    icon: HeartPulse,
+    accent: 'from-rose-500/15 to-pink-500/5 text-rose-600'
   },
   {
     title: 'Orthopedics & Joint Care',
     desc: 'Advanced fracture management, joint replacement consultation, spine care, and sports injury rehabilitation.',
-    icon: Bone
+    icon: Bone,
+    accent: 'from-amber-500/15 to-orange-500/5 text-amber-600'
   },
   {
     title: 'Ophthalmology (Eye Care)',
     desc: 'Computerized vision testing, cataract evaluation, glaucoma screening, and complete ocular diagnostics.',
-    icon: Eye
+    icon: Eye,
+    accent: 'from-sky-500/15 to-cyan-500/5 text-sky-600'
   },
   {
     title: 'General Medicine & Surgery',
     desc: '24x7 acute medical care, diabetes & hypertension management, and minimally invasive surgical procedures.',
-    icon: Stethoscope
+    icon: Stethoscope,
+    accent: 'from-blue-600/15 to-indigo-500/5 text-[#1D63DC]'
   },
   {
     title: 'ENT (Ear, Nose & Throat)',
     desc: 'Microscopic ear examinations, sinusitis treatment, voice disorder therapy, and pediatric ENT care.',
-    icon: Ear
+    icon: Ear,
+    accent: 'from-violet-500/15 to-purple-500/5 text-violet-600'
   },
   {
     title: 'Dental & Oral Care',
     desc: 'Painless root canal treatments, cosmetic dentistry, implants, and preventive oral hygiene clinics.',
-    icon: Smile
+    icon: Smile,
+    accent: 'from-emerald-500/15 to-teal-500/5 text-emerald-600'
   }
 ];
 
+const STAFF_AUTH = {
+  id: 'ADMIN-ADY',
+  pin: '2026'
+};
+
 const AdyantLogo = ({ compact = false }) => (
   <div className="flex items-center gap-3 select-none">
-    <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#0B1F44] bg-white shadow-sm">
+    <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#0B1F44]/15 bg-gradient-to-br from-white to-blue-50 shadow-sm">
       <svg viewBox="0 0 64 64" className="h-8 w-8">
         <ellipse
           cx="32"
@@ -189,7 +204,7 @@ const AdyantLogo = ({ compact = false }) => (
         ADYANT INSTITUTE
       </span>
       {!compact && (
-        <span className="block text-[10px] font-semibold tracking-widest text-[#1D63DC] uppercase">
+        <span className="block text-[10px] font-bold tracking-widest text-[#1D63DC] uppercase">
           Of Medical Science
         </span>
       )}
@@ -200,6 +215,14 @@ const AdyantLogo = ({ compact = false }) => (
 export default function App() {
   const [viewMode, setViewMode] = useState('public');
   const [mobileMenu, setMobileMenu] = useState(false);
+
+  const [isStaffLoggedIn, setIsStaffLoggedIn] = useState(() => {
+    return sessionStorage.getItem('adyant_staff_auth') === 'true';
+  });
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [staffIdInput, setStaffIdInput] = useState('');
+  const [staffPinInput, setStaffPinInput] = useState('');
+  const [loginError, setLoginError] = useState('');
 
   const [doctors, setDoctors] = useState(() => {
     const saved = localStorage.getItem('adyant_doctors');
@@ -221,6 +244,10 @@ export default function App() {
 
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [trackModalOpen, setTrackModalOpen] = useState(false);
+  const [deptFilter, setDeptFilter] = useState('All');
+  const [doctorSearch, setDoctorSearch] = useState('');
+  const [copiedId, setCopiedId] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
 
   const [bookingForm, setBookingForm] = useState({
     patientName: '',
@@ -245,6 +272,47 @@ export default function App() {
     experience: '5+ Yrs'
   });
 
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(''), 3000);
+  };
+
+  const openAdminPortal = () => {
+    if (isStaffLoggedIn) {
+      setViewMode('admin');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setLoginError('');
+      setLoginModalOpen(true);
+    }
+  };
+
+  const handleStaffLogin = (e) => {
+    e.preventDefault();
+    if (
+      staffIdInput.trim().toUpperCase() === STAFF_AUTH.id &&
+      staffPinInput.trim() === STAFF_AUTH.pin
+    ) {
+      setIsStaffLoggedIn(true);
+      sessionStorage.setItem('adyant_staff_auth', 'true');
+      setLoginModalOpen(false);
+      setStaffIdInput('');
+      setStaffPinInput('');
+      setLoginError('');
+      setViewMode('admin');
+      showToast('Admin Portal Unlocked');
+    } else {
+      setLoginError('Invalid Staff ID or Security PIN. Try ADMIN-ADY / 2026.');
+    }
+  };
+
+  const handleStaffLogout = () => {
+    setIsStaffLoggedIn(false);
+    sessionStorage.removeItem('adyant_staff_auth');
+    setViewMode('public');
+    showToast('Admin Session Locked');
+  };
+
   const openBookingWithDept = (deptName = 'Gynecology & Obstetrics', docName = '') => {
     const matchingDoc =
       docName ||
@@ -259,6 +327,7 @@ export default function App() {
       date: new Date().toISOString().split('T')[0]
     });
     setGeneratedBooking(null);
+    setCopiedId(false);
     setBookingModalOpen(true);
   };
 
@@ -277,6 +346,14 @@ export default function App() {
     };
     setAppointments([entry, ...appointments]);
     setGeneratedBooking(entry);
+    showToast(`Booking ${newId} Requested`);
+  };
+
+  const copyBookingId = (id) => {
+    navigator.clipboard.writeText(id);
+    setCopiedId(true);
+    showToast('Booking ID Copied');
+    setTimeout(() => setCopiedId(false), 2000);
   };
 
   const handleTrackSearch = (e) => {
@@ -293,12 +370,14 @@ export default function App() {
     setAppointments((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
     );
+    showToast(`${id} marked as ${newStatus}`);
   };
 
   const toggleDoctorAvailability = (id) => {
     setDoctors((prev) =>
       prev.map((doc) => (doc.id === id ? { ...doc, available: !doc.available } : doc))
     );
+    showToast('Doctor OPD status updated');
   };
 
   const handleAddDoctor = (e) => {
@@ -317,9 +396,18 @@ export default function App() {
       timing: '10:00 AM - 03:00 PM',
       experience: '5+ Yrs'
     });
+    showToast(`${created.name} added to OPD Panel`);
   };
 
-  if (viewMode === 'admin') {
+  const visibleDoctors = doctors.filter((doc) => {
+    const matchesDept = deptFilter === 'All' || doc.department === deptFilter;
+    const matchesText =
+      doc.name.toLowerCase().includes(doctorSearch.toLowerCase()) ||
+      doc.department.toLowerCase().includes(doctorSearch.toLowerCase());
+    return matchesDept && matchesText;
+  });
+
+  if (viewMode === 'admin' && isStaffLoggedIn) {
     const filteredAppointments = appointments.filter((app) => {
       const matchesStatus = statusFilter === 'All' || app.status === statusFilter;
       const matchesSearch =
@@ -334,22 +422,37 @@ export default function App() {
     const activeDoctorsCount = doctors.filter((d) => d.available).length;
 
     return (
-      <div className="min-h-screen bg-[#F4F8FB] flex flex-col lg:flex-row">
-        <aside className="w-full lg:w-64 bg-[#0B1F44] text-white flex flex-col justify-between p-5 shrink-0">
+      <div className="min-h-screen bg-[#EEF3F9] flex flex-col lg:flex-row">
+        {toastMsg && (
+          <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-[#0B1F44] text-white px-4 py-3 rounded-2xl shadow-2xl border border-white/15 text-xs font-semibold">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            {toastMsg}
+          </div>
+        )}
+
+        <aside className="w-full lg:w-68 bg-gradient-to-b from-[#071530] via-[#0B1F44] to-[#102A5C] text-white flex flex-col justify-between p-5 shrink-0 shadow-xl">
           <div>
-            <div className="bg-white rounded-2xl p-3 mb-6">
+            <div className="bg-white rounded-2xl p-3 mb-6 shadow-md">
               <AdyantLogo compact />
             </div>
 
+            <div className="px-3 py-2 mb-5 rounded-xl bg-white/10 border border-white/10 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-blue-300">Active Session</p>
+                <p className="text-xs font-bold text-white">Reception Desk ({STAFF_AUTH.id})</p>
+              </div>
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
+            </div>
+
             <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-300/70 px-3 mb-2">
-              Hospital Management
+              Hospital Control
             </p>
             <nav className="space-y-1.5">
               <button
                 onClick={() => setAdminTab('overview')}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                   adminTab === 'overview'
-                    ? 'bg-[#1D63DC] text-white shadow-md'
+                    ? 'bg-[#1D63DC] text-white shadow-lg shadow-blue-600/30'
                     : 'text-slate-300 hover:bg-white/10'
                 }`}
               >
@@ -360,7 +463,7 @@ export default function App() {
                 onClick={() => setAdminTab('appointments')}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                   adminTab === 'appointments'
-                    ? 'bg-[#1D63DC] text-white shadow-md'
+                    ? 'bg-[#1D63DC] text-white shadow-lg shadow-blue-600/30'
                     : 'text-slate-300 hover:bg-white/10'
                 }`}
               >
@@ -369,7 +472,7 @@ export default function App() {
                   Appointments
                 </span>
                 {pendingCount > 0 && (
-                  <span className="bg-[#C82333] text-white text-xs px-2 py-0.5 rounded-full">
+                  <span className="bg-[#C82333] text-white text-xs px-2 py-0.5 rounded-full font-bold">
                     {pendingCount}
                   </span>
                 )}
@@ -378,7 +481,7 @@ export default function App() {
                 onClick={() => setAdminTab('doctors')}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                   adminTab === 'doctors'
-                    ? 'bg-[#1D63DC] text-white shadow-md'
+                    ? 'bg-[#1D63DC] text-white shadow-lg shadow-blue-600/30'
                     : 'text-slate-300 hover:bg-white/10'
                 }`}
               >
@@ -388,21 +491,28 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="pt-6 border-t border-white/10 mt-6">
+          <div className="pt-6 border-t border-white/10 mt-6 space-y-2">
             <button
               onClick={() => setViewMode('public')}
-              className="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white py-2.5 px-4 rounded-xl text-sm font-medium transition"
+              className="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white py-2.5 px-4 rounded-xl text-xs font-semibold transition"
             >
               <ExternalLink className="w-4 h-4" />
-              Back to Public Website
+              View Public Website
+            </button>
+            <button
+              onClick={handleStaffLogout}
+              className="w-full flex items-center justify-center gap-2 bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white py-2.5 px-4 rounded-xl text-xs font-semibold transition"
+            >
+              <LogOut className="w-4 h-4" />
+              Lock & Logout
             </button>
           </div>
         </aside>
 
         <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm mb-6">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-[#0B1F44]">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B1F44]">
                 Reception & <span className="text-[#1D63DC]">Admin Control</span>
               </h1>
               <p className="text-xs sm:text-sm text-slate-500">
@@ -424,21 +534,21 @@ export default function App() {
           {adminTab === 'overview' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-slate-500 uppercase">Total Bookings</span>
-                    <div className="p-2 bg-blue-50 text-[#1D63DC] rounded-xl">
+                    <span className="text-xs font-bold text-slate-500 uppercase">Total Bookings</span>
+                    <div className="p-2.5 bg-blue-50 text-[#1D63DC] rounded-xl">
                       <Calendar className="w-4 h-4" />
                     </div>
                   </div>
                   <p className="text-3xl font-extrabold text-[#0B1F44]">{appointments.length}</p>
-                  <p className="text-xs text-emerald-600 mt-1 font-medium">Synced with website</p>
+                  <p className="text-xs text-emerald-600 mt-1 font-semibold">Live synced</p>
                 </div>
 
-                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-slate-500 uppercase">Pending Approval</span>
-                    <div className="p-2 bg-amber-50 text-amber-600 rounded-xl">
+                    <span className="text-xs font-bold text-slate-500 uppercase">Pending Approval</span>
+                    <div className="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
                       <Clock className="w-4 h-4" />
                     </div>
                   </div>
@@ -446,10 +556,10 @@ export default function App() {
                   <p className="text-xs text-slate-500 mt-1">Needs confirmation call</p>
                 </div>
 
-                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-slate-500 uppercase">Confirmed OPD</span>
-                    <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                    <span className="text-xs font-bold text-slate-500 uppercase">Confirmed OPD</span>
+                    <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
                       <CheckCircle2 className="w-4 h-4" />
                     </div>
                   </div>
@@ -457,10 +567,10 @@ export default function App() {
                   <p className="text-xs text-slate-500 mt-1">Scheduled for visit</p>
                 </div>
 
-                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-semibold text-slate-500 uppercase">Active Doctors</span>
-                    <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+                    <span className="text-xs font-bold text-slate-500 uppercase">Active Doctors</span>
+                    <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
                       <Stethoscope className="w-4 h-4" />
                     </div>
                   </div>
@@ -476,7 +586,7 @@ export default function App() {
                   <h2 className="font-bold text-[#0B1F44]">Recent Patient Appointments</h2>
                   <button
                     onClick={() => setAdminTab('appointments')}
-                    className="text-xs font-semibold text-[#1D63DC] hover:underline"
+                    className="text-xs font-bold text-[#1D63DC] hover:underline"
                   >
                     Manage All →
                   </button>
@@ -484,7 +594,7 @@ export default function App() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500 border-b border-slate-100">
+                      <tr className="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-100">
                         <th className="py-3 px-4">Booking ID</th>
                         <th className="py-3 px-4">Patient</th>
                         <th className="py-3 px-4">Department & Doctor</th>
@@ -508,7 +618,7 @@ export default function App() {
                           <td className="py-3.5 px-4 text-slate-600">{item.date}</td>
                           <td className="py-3.5 px-4">
                             <span
-                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                 item.status === 'Confirmed'
                                   ? 'bg-emerald-100 text-emerald-700'
                                   : item.status === 'Cancelled'
@@ -522,13 +632,13 @@ export default function App() {
                           <td className="py-3.5 px-4 text-right space-x-1.5">
                             <button
                               onClick={() => updateAppointmentStatus(item.id, 'Confirmed')}
-                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium"
+                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold"
                             >
                               Confirm
                             </button>
                             <button
                               onClick={() => updateAppointmentStatus(item.id, 'Cancelled')}
-                              className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-medium"
+                              className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-semibold"
                             >
                               Cancel
                             </button>
@@ -550,7 +660,7 @@ export default function App() {
                     <button
                       key={st}
                       onClick={() => setStatusFilter(st)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
                         statusFilter === st
                           ? 'bg-[#0B1F44] text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -568,7 +678,7 @@ export default function App() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500 border-b border-slate-100">
+                    <tr className="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-100">
                       <th className="py-3 px-4">ID</th>
                       <th className="py-3 px-4">Patient Details</th>
                       <th className="py-3 px-4">Department</th>
@@ -591,7 +701,7 @@ export default function App() {
                         <td className="py-3.5 px-4 text-slate-600">{item.date}</td>
                         <td className="py-3.5 px-4">
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
                               item.status === 'Confirmed'
                                 ? 'bg-emerald-100 text-emerald-700'
                                 : item.status === 'Cancelled'
@@ -606,7 +716,7 @@ export default function App() {
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               onClick={() => updateAppointmentStatus(item.id, 'Confirmed')}
-                              className="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-medium hover:bg-emerald-700"
+                              className="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700"
                             >
                               Confirm
                             </button>
@@ -616,14 +726,14 @@ export default function App() {
                               )}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="px-2.5 py-1 bg-[#25D366] text-white rounded-lg text-xs font-medium hover:opacity-90 inline-flex items-center gap-1"
+                              className="px-2.5 py-1 bg-[#25D366] text-white rounded-lg text-xs font-semibold hover:opacity-90 inline-flex items-center gap-1"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
                               WhatsApp
                             </a>
                             <button
                               onClick={() => updateAppointmentStatus(item.id, 'Cancelled')}
-                              className="px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg text-xs font-medium hover:bg-rose-100"
+                              className="px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold hover:bg-rose-100"
                             >
                               Cancel
                             </button>
@@ -705,7 +815,7 @@ export default function App() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2.5 bg-[#1D63DC] hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition"
+                  className="w-full py-2.5 bg-[#1D63DC] hover:bg-blue-700 text-white rounded-xl text-sm font-bold transition"
                 >
                   Save Doctor Profile
                 </button>
@@ -719,11 +829,11 @@ export default function App() {
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-2">
-                        <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-[#1D63DC]">
+                        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-[#1D63DC]">
                           {doc.department}
                         </span>
                         <span
-                          className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                             doc.available
                               ? 'bg-emerald-100 text-emerald-700'
                               : 'bg-rose-100 text-rose-700'
@@ -742,7 +852,7 @@ export default function App() {
 
                     <button
                       onClick={() => toggleDoctorAvailability(doc.id)}
-                      className={`mt-4 w-full py-2 rounded-xl text-xs font-semibold border transition ${
+                      className={`mt-4 w-full py-2 rounded-xl text-xs font-bold border transition ${
                         doc.available
                           ? 'border-rose-200 text-rose-600 hover:bg-rose-50'
                           : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
@@ -761,41 +871,54 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="bg-[#0B1F44] text-blue-100 text-xs py-2 px-4">
+    <div className="min-h-screen flex flex-col bg-[#F6F9FC] relative overflow-x-hidden">
+      {/* Subtle Ambient Background Mesh */}
+      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[520px] bg-gradient-to-tr from-blue-500/10 via-sky-400/10 to-indigo-500/5 blur-3xl rounded-full" />
+
+      {toastMsg && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-[#0B1F44] text-white px-4 py-3 rounded-2xl shadow-2xl border border-white/15 text-xs font-semibold">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          {toastMsg}
+        </div>
+      )}
+
+      {/* Top Emergency & Protected Admin Bar */}
+      <div className="relative z-10 bg-gradient-to-r from-[#071530] via-[#0B1F44] to-[#132E63] text-blue-100 text-xs py-2 px-4 border-b border-white/10">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 bg-[#C82333] text-white font-semibold px-2.5 py-0.5 rounded-full">
-              <Activity className="w-3.5 h-3.5" />
-              24x7 Emergency & Trauma
+            <span className="inline-flex items-center gap-1.5 bg-[#C82333] text-white font-bold px-2.5 py-0.5 rounded-full shadow-sm">
+              <Activity className="w-3.5 h-3.5 animate-pulse" />
+              24×7 Emergency & Trauma
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-blue-400" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-200">
+              <MapPin className="w-3.5 h-3.5 text-sky-400" />
               Deva Road, Chinhat, Goila, Lucknow
             </span>
           </div>
-          <div className="flex items-center gap-4 font-medium">
-            <a href="tel:+915220000000" className="hover:text-white inline-flex items-center gap-1">
-              <Phone className="w-3.5 h-3.5 text-blue-400" />
+          <div className="flex items-center gap-3 font-medium">
+            <a href="tel:+919839000000" className="hover:text-white inline-flex items-center gap-1">
+              <Phone className="w-3.5 h-3.5 text-sky-400" />
               +91 98390-00000
             </a>
             <button
-              onClick={() => setViewMode('admin')}
-              className="bg-white/15 hover:bg-white/25 text-white px-3 py-0.5 rounded-full font-semibold transition"
+              onClick={openAdminPortal}
+              className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white px-3 py-1 rounded-full font-bold transition border border-white/15"
             >
-              Admin Dashboard →
+              <Lock className="w-3 h-3 text-amber-300" />
+              {isStaffLoggedIn ? 'Open Admin Panel →' : 'Staff Login →'}
             </button>
           </div>
         </div>
       </div>
 
+      {/* Capsule Floating Glass Navbar */}
       <header className="sticky top-3 z-40 px-4">
-        <nav className="max-w-7xl mx-auto bg-white/85 backdrop-blur-md border border-white shadow-lg shadow-slate-900/5 rounded-full px-5 py-2.5 flex items-center justify-between">
+        <nav className="max-w-7xl mx-auto bg-white/80 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5 rounded-full px-5 py-2.5 flex items-center justify-between">
           <a href="#home">
             <AdyantLogo />
           </a>
 
-          <ul className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#0B1F44]">
+          <ul className="hidden lg:flex items-center gap-7 text-sm font-semibold text-[#0B1F44]">
             <li><a href="#home" className="hover:text-[#1D63DC] transition">Home</a></li>
             <li><a href="#about" className="hover:text-[#1D63DC] transition">About & Leadership</a></li>
             <li><a href="#departments" className="hover:text-[#1D63DC] transition">Departments</a></li>
@@ -810,13 +933,13 @@ export default function App() {
                 setTrackedResults(null);
                 setTrackModalOpen(true);
               }}
-              className="px-4 py-2 rounded-full text-xs font-bold bg-[#EEF5FF] text-[#1D63DC] hover:bg-blue-100 transition"
+              className="px-4 py-2 rounded-full text-xs font-bold bg-[#EEF5FF] text-[#1D63DC] hover:bg-blue-100 border border-blue-200/60 transition"
             >
               Track Status
             </button>
             <button
               onClick={() => openBookingWithDept()}
-              className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#1D63DC] hover:bg-blue-700 text-white shadow-md shadow-blue-600/20 transition"
+              className="px-5 py-2.5 rounded-full text-xs font-bold bg-gradient-to-r from-[#1D63DC] to-[#154EB5] hover:opacity-95 text-white shadow-md shadow-blue-600/25 transition"
             >
               Book Appointment
             </button>
@@ -831,11 +954,11 @@ export default function App() {
         </nav>
 
         {mobileMenu && (
-          <div className="lg:hidden max-w-7xl mx-auto mt-2 bg-white rounded-3xl p-5 shadow-xl border border-slate-100 space-y-3">
-            <a href="#home" onClick={() => setMobileMenu(false)} className="block py-1.5 font-medium">Home</a>
-            <a href="#about" onClick={() => setMobileMenu(false)} className="block py-1.5 font-medium">About & Leadership</a>
-            <a href="#departments" onClick={() => setMobileMenu(false)} className="block py-1.5 font-medium">Departments</a>
-            <a href="#doctors" onClick={() => setMobileMenu(false)} className="block py-1.5 font-medium">Specialists</a>
+          <div className="lg:hidden max-w-7xl mx-auto mt-2 bg-white/95 backdrop-blur-xl rounded-3xl p-5 shadow-2xl border border-slate-100 space-y-3">
+            <a href="#home" onClick={() => setMobileMenu(false)} className="block py-1.5 font-semibold">Home</a>
+            <a href="#about" onClick={() => setMobileMenu(false)} className="block py-1.5 font-semibold">About & Leadership</a>
+            <a href="#departments" onClick={() => setMobileMenu(false)} className="block py-1.5 font-semibold">Departments</a>
+            <a href="#doctors" onClick={() => setMobileMenu(false)} className="block py-1.5 font-semibold">Specialists</a>
             <div className="pt-2 flex flex-wrap gap-2">
               <button
                 onClick={() => {
@@ -860,48 +983,72 @@ export default function App() {
         )}
       </header>
 
-      <section id="home" className="pt-10 pb-16 px-4">
+      {/* Hero Section */}
+      <section id="home" className="relative z-10 pt-10 pb-16 px-4">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 bg-[#EEF5FF] text-[#1D63DC] px-4 py-1.5 rounded-full text-xs font-bold">
+            <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md text-[#1D63DC] px-4 py-1.5 rounded-full text-xs font-bold shadow-sm border border-blue-100">
               <ShieldCheck className="w-4 h-4" />
               Trusted Multi-Speciality Care & Medical Science • Lucknow
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0B1F44] leading-tight tracking-tight">
+            <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-[#0B1F44] leading-[1.12] tracking-tight">
               Compassionate Healthcare &{' '}
-              <span className="text-[#1D63DC]">Advanced Medical</span> Excellence
+              <span className="bg-gradient-to-r from-[#1D63DC] via-[#2563EB] to-[#0EA5E9] bg-clip-text text-transparent">
+                Advanced Medical
+              </span>{' '}
+              Excellence
             </h1>
 
             <p className="text-slate-600 text-base sm:text-lg max-w-2xl leading-relaxed">
-              Adyant Institute of Medical Science brings 24x7 emergency care, experienced specialists, modern diagnostics, and patient-first treatment together under one roof on Deva Road, Chinhat.
+              Adyant Institute of Medical Science brings 24×7 emergency care, experienced specialists, modern diagnostics, and patient-first treatment together under one roof on Deva Road, Chinhat.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <button
                 onClick={() => openBookingWithDept()}
-                className="px-7 py-3.5 rounded-full bg-[#1D63DC] hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 inline-flex items-center gap-2 transition"
+                className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#1D63DC] to-[#154EB5] hover:shadow-xl hover:-translate-y-0.5 text-white font-bold text-sm shadow-lg shadow-blue-600/25 inline-flex items-center gap-2 transition"
               >
                 Book OPD Appointment
                 <ArrowRight className="w-4 h-4" />
               </button>
               <a
                 href="#departments"
-                className="px-6 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#0B1F44] border border-slate-200 font-bold text-sm transition"
+                className="px-6 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#0B1F44] border border-slate-200/90 font-bold text-sm shadow-sm transition"
               >
                 Explore Departments
               </a>
             </div>
+
+            {/* Trust Micro-Pills */}
+            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-semibold text-slate-500">
+              <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200/70">
+                <Sparkles className="w-3.5 h-3.5 text-[#1D63DC]" />
+                Same-Day OPD Slip
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200/70">
+                <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                24×7 ICU & Diagnostics
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200/70">
+                <Award className="w-3.5 h-3.5 text-amber-500" />
+                Cashless TPA Support
+              </span>
+            </div>
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative rounded-3xl overflow-hidden bg-white p-2.5 shadow-xl shadow-slate-900/10 border border-slate-100">
+            <div className="relative rounded-[28px] overflow-hidden bg-white/90 p-3 shadow-2xl shadow-blue-950/10 border border-white">
               <img
                 src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1000&q=80"
                 alt="Adyant Institute of Medical Science Campus"
-                className="w-full h-80 sm:h-96 object-cover rounded-2xl"
+                className="w-full h-80 sm:h-96 object-cover rounded-[20px]"
               />
-              <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-md rounded-2xl p-4 shadow-lg grid grid-cols-3 text-center">
+              <div className="absolute top-6 right-6 bg-[#0B1F44]/90 backdrop-blur-md text-white px-3.5 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 shadow-lg">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+                OPD Open Today
+              </div>
+              <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-xl rounded-2xl p-4 shadow-xl border border-slate-100 grid grid-cols-3 text-center">
                 <div>
                   <p className="text-lg sm:text-xl font-extrabold text-[#1D63DC]">300+</p>
                   <p className="text-[11px] font-semibold text-slate-500">Hospital Beds</p>
@@ -911,7 +1058,7 @@ export default function App() {
                   <p className="text-[11px] font-semibold text-slate-500">Specialists</p>
                 </div>
                 <div>
-                  <p className="text-lg sm:text-xl font-extrabold text-[#C82333]">24x7</p>
+                  <p className="text-lg sm:text-xl font-extrabold text-[#C82333]">24×7</p>
                   <p className="text-[11px] font-semibold text-slate-500">Emergency Care</p>
                 </div>
               </div>
@@ -920,17 +1067,18 @@ export default function App() {
         </div>
       </section>
 
-      <section id="about" className="py-16 px-4 bg-white">
+      {/* About & Chairperson Section */}
+      <section id="about" className="py-16 px-4 bg-white border-y border-slate-200/60">
         <div className="max-w-7xl mx-auto space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-5">
-              <div className="relative rounded-3xl overflow-hidden shadow-lg">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl border border-slate-100">
                 <img
                   src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=900&q=80"
                   alt="Adyant Hospital Infrastructure"
                   className="w-full h-80 object-cover"
                 />
-                <div className="absolute top-4 left-4 bg-[#0B1F44] text-white px-4 py-2 rounded-2xl text-xs font-bold shadow">
+                <div className="absolute top-4 left-4 bg-[#0B1F44]/95 backdrop-blur-md text-white px-4 py-2 rounded-2xl text-xs font-bold shadow-lg">
                   20+ Years Clinical Legacy
                 </div>
               </div>
@@ -947,17 +1095,17 @@ export default function App() {
                 Located near Uptron Chauraha on Deva Road, Chinhat, Adyant Institute of Medical Science combines accessible multi-speciality hospital care with modern medical training and diagnostics. Our campus features modular operation theatres, intensive care units, in-house pathology, and round-the-clock pharmacy support.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                <div className="p-4 rounded-2xl bg-[#F4F8FB] border border-slate-100">
+                <div className="p-4 rounded-2xl bg-[#F6F9FC] border border-slate-200/70 hover:border-[#1D63DC]/30 transition">
                   <Building2 className="w-5 h-5 text-[#1D63DC] mb-2" />
                   <h4 className="font-bold text-sm text-[#0B1F44]">Eco-Friendly Campus</h4>
                   <p className="text-xs text-slate-500 mt-1">Spacious, hygienic wards & green recovery zones.</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-[#F4F8FB] border border-slate-100">
+                <div className="p-4 rounded-2xl bg-[#F6F9FC] border border-slate-200/70 hover:border-[#1D63DC]/30 transition">
                   <Award className="w-5 h-5 text-[#1D63DC] mb-2" />
                   <h4 className="font-bold text-sm text-[#0B1F44]">Modern Diagnostics</h4>
                   <p className="text-xs text-slate-500 mt-1">Digital X-Ray, ultrasound & automated pathology lab.</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-[#F4F8FB] border border-slate-100">
+                <div className="p-4 rounded-2xl bg-[#F6F9FC] border border-slate-200/70 hover:border-[#1D63DC]/30 transition">
                   <Users className="w-5 h-5 text-[#1D63DC] mb-2" />
                   <h4 className="font-bold text-sm text-[#0B1F44]">Patient-First Team</h4>
                   <p className="text-xs text-slate-500 mt-1">Dedicated nursing & specialist doctors on duty.</p>
@@ -966,9 +1114,9 @@ export default function App() {
             </div>
           </div>
 
-          <div className="bg-[#F4F8FB] rounded-3xl p-6 sm:p-10 border border-slate-200/70 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="bg-gradient-to-br from-[#F4F8FB] to-[#EBF2FA] rounded-3xl p-6 sm:p-10 border border-blue-100 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-3">
-              <span className="inline-block bg-blue-100 text-[#1D63DC] text-xs font-bold px-3 py-1 rounded-full">
+              <span className="inline-block bg-white text-[#1D63DC] text-xs font-bold px-3.5 py-1 rounded-full shadow-xs">
                 Founder & Chairperson Spotlight
               </span>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F44]">
@@ -982,13 +1130,14 @@ export default function App() {
               <img
                 src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=700&q=80"
                 alt="Dr. Richa Mishra"
-                className="w-full h-64 object-cover rounded-2xl shadow-md"
+                className="w-full h-64 object-cover rounded-2xl shadow-lg border-2 border-white"
               />
             </div>
           </div>
         </div>
       </section>
 
+      {/* Departments Section */}
       <section id="departments" className="py-16 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -1009,21 +1158,23 @@ export default function App() {
               return (
                 <div
                   key={dept.title}
-                  className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-[#1D63DC]/40 transition flex flex-col justify-between"
+                  className="group bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-[#1D63DC]/40 transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="w-12 h-12 rounded-2xl bg-[#EEF5FF] text-[#1D63DC] flex items-center justify-center mb-5">
+                    <div
+                      className={`w-13 h-13 rounded-2xl bg-gradient-to-br ${dept.accent} flex items-center justify-center mb-5 group-hover:scale-105 transition`}
+                    >
                       <IconComponent className="w-6 h-6" />
                     </div>
-                    <h3 className="text-lg font-bold text-[#0B1F44] mb-2">{dept.title}</h3>
+                    <h3 className="text-lg font-extrabold text-[#0B1F44] mb-2">{dept.title}</h3>
                     <p className="text-sm text-slate-500 leading-relaxed mb-6">{dept.desc}</p>
                   </div>
                   <button
                     onClick={() => openBookingWithDept(dept.title)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D63DC] hover:text-[#0B1F44] transition"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D63DC] group-hover:text-[#0B1F44] transition"
                   >
                     Book Specialist Consultation
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
                   </button>
                 </div>
               );
@@ -1032,30 +1183,32 @@ export default function App() {
         </div>
       </section>
 
-      <section className="bg-gradient-to-r from-[#0B1F44] to-[#163B7A] text-white py-12 px-4">
+      {/* Stats Banner */}
+      <section className="bg-gradient-to-r from-[#071530] via-[#0B1F44] to-[#163B7A] text-white py-12 px-4">
         <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-          <div>
-            <p className="text-3xl sm:text-4xl font-extrabold text-blue-300">50+</p>
+          <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p className="text-3xl sm:text-4xl font-extrabold text-sky-300">50+</p>
             <p className="text-xs sm:text-sm text-slate-200 mt-1">Specialist Doctors</p>
           </div>
-          <div>
-            <p className="text-3xl sm:text-4xl font-extrabold text-blue-300">20+</p>
+          <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p className="text-3xl sm:text-4xl font-extrabold text-sky-300">20+</p>
             <p className="text-xs sm:text-sm text-slate-200 mt-1">Years Experience</p>
           </div>
-          <div>
-            <p className="text-3xl sm:text-4xl font-extrabold text-blue-300">300+</p>
+          <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p className="text-3xl sm:text-4xl font-extrabold text-sky-300">300+</p>
             <p className="text-xs sm:text-sm text-slate-200 mt-1">Hospital Beds</p>
           </div>
-          <div>
-            <p className="text-3xl sm:text-4xl font-extrabold text-blue-300">50+</p>
-            <p className="text-xs sm:text-sm text-slate-200 mt-1">Medical & Nursing Staff</p>
+          <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p className="text-3xl sm:text-4xl font-extrabold text-sky-300">24×7</p>
+            <p className="text-xs sm:text-sm text-slate-200 mt-1">Emergency & Diagnostics</p>
           </div>
         </div>
       </section>
 
+      {/* Interactive Specialists Directory */}
       <section id="doctors" className="py-16 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="text-center max-w-2xl mx-auto mb-8">
             <span className="text-xs font-bold uppercase tracking-wider text-[#1D63DC]">
               OPD Schedule & Panel
             </span>
@@ -1063,19 +1216,59 @@ export default function App() {
               Meet Our <span className="text-[#1D63DC]">Senior Specialists</span>
             </h2>
             <p className="text-slate-500 text-sm mt-2">
-              Live OPD availability synced directly with our hospital reception desk.
+              Filter by speciality or search doctor name—live OPD status synced with reception.
             </p>
           </div>
 
+          {/* Filter & Search Bar */}
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8 bg-[#F6F9FC] p-3 rounded-2xl border border-slate-200/70">
+            <div className="flex flex-wrap gap-1.5 w-full md:w-auto">
+              <button
+                onClick={() => setDeptFilter('All')}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                  deptFilter === 'All'
+                    ? 'bg-[#0B1F44] text-white shadow-sm'
+                    : 'bg-white text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                All Specialities
+              </button>
+              {DEPARTMENTS.map((d) => (
+                <button
+                  key={d.title}
+                  onClick={() => setDeptFilter(d.title)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                    deptFilter === d.title
+                      ? 'bg-[#1D63DC] text-white shadow-sm'
+                      : 'bg-white text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {d.title.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full md:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search doctor name..."
+                value={doctorSearch}
+                onChange={(e) => setDoctorSearch(e.target.value)}
+                className="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-200 rounded-full focus:outline-none focus:border-[#1D63DC]"
+              />
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {doctors.map((doc) => (
+            {visibleDoctors.map((doc) => (
               <div
                 key={doc.id}
-                className="rounded-3xl p-6 bg-[#F8FAFC] border border-slate-200/80 flex flex-col justify-between"
+                className="rounded-3xl p-6 bg-[#F8FAFC] border border-slate-200/80 hover:bg-white hover:shadow-xl hover:border-blue-200 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-100/70 text-[#1D63DC]">
+                    <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-100/80 text-[#1D63DC]">
                       {doc.department}
                     </span>
                     <span
@@ -1090,7 +1283,7 @@ export default function App() {
                   </div>
                   <h3 className="text-lg font-extrabold text-[#0B1F44]">{doc.name}</h3>
                   <p className="text-xs text-slate-500 mt-0.5">{doc.qualification}</p>
-                  <div className="mt-4 pt-3 border-t border-slate-200/70 text-xs text-slate-600 space-y-1">
+                  <div className="mt-4 pt-3 border-t border-slate-200/70 text-xs text-slate-600 space-y-1.5">
                     <p className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-[#1D63DC]" />
                       OPD Timing: <strong>{doc.timing}</strong>
@@ -1107,7 +1300,7 @@ export default function App() {
                   onClick={() => openBookingWithDept(doc.department, doc.name)}
                   className={`mt-5 w-full py-2.5 rounded-full text-xs font-bold transition ${
                     doc.available
-                      ? 'bg-[#1D63DC] hover:bg-blue-700 text-white'
+                      ? 'bg-[#1D63DC] hover:bg-blue-700 text-white shadow-sm'
                       : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                   }`}
                 >
@@ -1119,6 +1312,7 @@ export default function App() {
         </div>
       </section>
 
+      {/* Footer */}
       <footer id="contact" className="bg-[#0B1F44] text-slate-300 pt-14 pb-8 px-4 mt-auto">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
           <div className="space-y-4">
@@ -1126,7 +1320,7 @@ export default function App() {
               <AdyantLogo />
             </div>
             <p className="text-sm text-slate-400 leading-relaxed">
-              Multi-Speciality Hospital & Medical Science Institute serving Lucknow with 24x7 emergency care, ICU, diagnostics, and compassionate specialists.
+              Multi-Speciality Hospital & Medical Science Institute serving Lucknow with 24×7 emergency care, ICU, diagnostics, and compassionate specialists.
             </p>
           </div>
 
@@ -1138,7 +1332,11 @@ export default function App() {
               <li><a href="#departments" className="hover:text-white">Medical Departments</a></li>
               <li><a href="#doctors" className="hover:text-white">Doctors OPD Panel</a></li>
               <li>
-                <button onClick={() => setViewMode('admin')} className="text-blue-300 hover:underline">
+                <button
+                  onClick={openAdminPortal}
+                  className="inline-flex items-center gap-1.5 text-amber-300 hover:underline font-semibold"
+                >
+                  <Lock className="w-3.5 h-3.5" />
                   Staff Admin Login
                 </button>
               </li>
@@ -1153,7 +1351,7 @@ export default function App() {
             </p>
             <p className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-blue-400 shrink-0" />
-              +91 98390-00000 (24x7 Helpline)
+              +91 98390-00000 (24×7 Helpline)
             </p>
           </div>
         </div>
@@ -1162,8 +1360,91 @@ export default function App() {
         </p>
       </footer>
 
+      {/* STAFF LOGIN SECURITY MODAL */}
+      {loginModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#071530]/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-slate-100 relative">
+            <button
+              onClick={() => setLoginModalOpen(false)}
+              className="absolute top-5 right-5 p-2 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#1D63DC] flex items-center justify-center mb-4">
+              <KeyRound className="w-6 h-6" />
+            </div>
+
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D63DC]">
+              Authorized Access Only
+            </span>
+            <h3 className="text-2xl font-extrabold text-[#0B1F44] mt-0.5">
+              Staff Admin Login
+            </h3>
+            <p className="text-xs text-slate-500 mt-1 mb-5">
+              Enter your hospital reception credentials to manage OPD schedules and patient appointments.
+            </p>
+
+            {loginError && (
+              <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{loginError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleStaffLogin} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Staff ID</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. ADMIN-ADY"
+                  value={staffIdInput}
+                  onChange={(e) => setStaffIdInput(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1D63DC] uppercase"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Security PIN</label>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••"
+                  value={staffPinInput}
+                  onChange={(e) => setStaffPinInput(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1D63DC]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 mt-1 bg-[#0B1F44] hover:bg-[#1D63DC] text-white rounded-full font-bold text-sm shadow-lg transition"
+              >
+                Unlock Admin Dashboard
+              </button>
+            </form>
+
+            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Demo: ADMIN-ADY / 2026</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setStaffIdInput(STAFF_AUTH.id);
+                  setStaffPinInput(STAFF_AUTH.pin);
+                }}
+                className="font-bold text-[#1D63DC] hover:underline"
+              >
+                Auto-Fill Demo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* BOOKING MODAL */}
       {bookingModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F44]/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#0B1F44]/65 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
             <button
               onClick={() => setBookingModalOpen(false)}
@@ -1233,7 +1514,7 @@ export default function App() {
                       <select
                         value={bookingForm.doctor}
                         onChange={(e) => setBookingForm({ ...bookingForm, doctor: e.target.value })}
-                        className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1D63DC]"
+                        className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1D63DC]"
                       >
                         {doctors
                           .filter((d) => d.available)
@@ -1251,7 +1532,7 @@ export default function App() {
                         required
                         value={bookingForm.date}
                         onChange={(e) => setBookingForm({ ...bookingForm, date: e.target.value })}
-                        className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1D63DC]"
+                        className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1D63DC]"
                       />
                     </div>
                   </div>
@@ -1277,9 +1558,19 @@ export default function App() {
                 </div>
                 <div className="bg-[#F4F8FB] border border-dashed border-[#1D63DC] rounded-2xl p-4">
                   <p className="text-[11px] font-semibold text-slate-500 uppercase">Your Booking ID</p>
-                  <p className="text-2xl font-extrabold text-[#1D63DC] tracking-wide mt-0.5">
-                    {generatedBooking.id}
-                  </p>
+                  <div className="flex items-center justify-center gap-2 mt-1">
+                    <p className="text-2xl font-extrabold text-[#1D63DC] tracking-wide">
+                      {generatedBooking.id}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => copyBookingId(generatedBooking.id)}
+                      className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#1D63DC]"
+                      title="Copy ID"
+                    >
+                      {copiedId ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                    </button>
+                  </div>
                   <p className="text-xs text-slate-600 mt-2">
                     {generatedBooking.doctor} • {generatedBooking.date}
                   </p>
@@ -1296,8 +1587,9 @@ export default function App() {
         </div>
       )}
 
+      {/* TRACK STATUS MODAL */}
       {trackModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F44]/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#0B1F44]/65 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
             <button
               onClick={() => setTrackModalOpen(false)}
