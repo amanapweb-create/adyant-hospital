@@ -1,3 +1,4 @@
+```jsx
 import React, { useState, useEffect } from 'react';
 import {
   Phone,
@@ -36,7 +37,14 @@ import {
   Ambulance,
   BadgeCheck,
   Quote,
-  Star
+  Star,
+  Plus,
+  Minus,
+  ClipboardList,
+  Syringe,
+  Mail,
+  Bed,
+  Siren
 } from 'lucide-react';
 
 const INITIAL_DOCTORS = [
@@ -136,7 +144,8 @@ const DEPARTMENTS = [
     icon: HeartPulse,
     grad: 'from-rose-500 to-pink-500',
     glow: 'shadow-rose-500/30',
-    tint: 'from-rose-50/80'
+    tint: 'from-rose-50/80',
+    tags: ['Antenatal Care', 'Painless Delivery', 'PCOS & Fertility']
   },
   {
     title: 'Orthopedics & Joint Care',
@@ -144,7 +153,8 @@ const DEPARTMENTS = [
     icon: Bone,
     grad: 'from-amber-500 to-orange-500',
     glow: 'shadow-amber-500/30',
-    tint: 'from-amber-50/80'
+    tint: 'from-amber-50/80',
+    tags: ['Knee Pain', 'Fracture Care', 'Spine & Back']
   },
   {
     title: 'Ophthalmology (Eye Care)',
@@ -152,7 +162,8 @@ const DEPARTMENTS = [
     icon: Eye,
     grad: 'from-sky-500 to-cyan-500',
     glow: 'shadow-sky-500/30',
-    tint: 'from-sky-50/80'
+    tint: 'from-sky-50/80',
+    tags: ['Cataract', 'Glaucoma Screening', 'Vision Testing']
   },
   {
     title: 'General Medicine & Surgery',
@@ -160,7 +171,8 @@ const DEPARTMENTS = [
     icon: Stethoscope,
     grad: 'from-[#1D63DC] to-indigo-600',
     glow: 'shadow-blue-600/30',
-    tint: 'from-blue-50/80'
+    tint: 'from-blue-50/80',
+    tags: ['Diabetes & BP', 'Fever & Infections', 'Day-Care Surgery']
   },
   {
     title: 'ENT (Ear, Nose & Throat)',
@@ -168,7 +180,8 @@ const DEPARTMENTS = [
     icon: Ear,
     grad: 'from-violet-500 to-purple-600',
     glow: 'shadow-violet-500/30',
-    tint: 'from-violet-50/80'
+    tint: 'from-violet-50/80',
+    tags: ['Sinusitis', 'Ear Infections', 'Throat & Voice']
   },
   {
     title: 'Dental & Oral Care',
@@ -176,7 +189,8 @@ const DEPARTMENTS = [
     icon: Smile,
     grad: 'from-emerald-500 to-teal-500',
     glow: 'shadow-emerald-500/30',
-    tint: 'from-emerald-50/80'
+    tint: 'from-emerald-50/80',
+    tags: ['Root Canal', 'Dental Implants', 'Smile Design']
   }
 ];
 
@@ -207,6 +221,93 @@ const PATIENT_SERVICES = [
   }
 ];
 
+const HEALTH_PACKAGES = [
+  {
+    name: 'Basic Wellness Check',
+    tag: 'Essential',
+    tests: 38,
+    price: '₹999',
+    old: '₹1,800',
+    grad: 'from-sky-500 to-cyan-500',
+    dept: 'General Medicine & Surgery',
+    features: ['Complete Blood Count', 'Blood Sugar (Fasting)', 'Lipid Profile', 'Liver & Kidney Panel', 'Physician Consultation']
+  },
+  {
+    name: 'Executive Full Body Checkup',
+    tag: 'Most Popular',
+    tests: 72,
+    price: '₹2,499',
+    old: '₹4,200',
+    grad: 'from-[#1D63DC] to-indigo-600',
+    dept: 'General Medicine & Surgery',
+    features: ['All Basic Wellness Tests', 'Thyroid & Vitamin D/B12', 'ECG & Chest X-Ray', 'Abdomen Ultrasound', 'Diet & Lifestyle Counselling']
+  },
+  {
+    name: 'Senior Citizen Cardiac & Ortho Care',
+    tag: '60+ Years',
+    tests: 64,
+    price: '₹3,299',
+    old: '₹5,400',
+    grad: 'from-amber-500 to-orange-500',
+    dept: 'Orthopedics & Joint Care',
+    features: ['ECG & 2D Echo Screening', 'Bone Density Evaluation', 'Cardiac Risk Markers', 'Joint & Spine Assessment', 'Eye & BP Screening']
+  }
+];
+
+const INSURANCE_PARTNERS = [
+  'Star Health',
+  'HDFC ERGO',
+  'ICICI Lombard',
+  'New India Assurance',
+  'Ayushman Bharat'
+];
+
+const TESTIMONIALS = [
+  {
+    name: 'Sunita Verma',
+    place: 'Chinhat, Lucknow',
+    dept: 'Gynecology & Obstetrics',
+    grad: 'from-rose-500 to-pink-500',
+    story:
+      'From regular antenatal visits to a safe, comfortable delivery, the team stayed with us at every step. The nursing staff was caring and the billing was transparent.'
+  },
+  {
+    name: 'Anil Kumar Yadav',
+    place: 'Gomti Nagar Extension',
+    dept: 'Orthopedics & Joint Care',
+    grad: 'from-amber-500 to-orange-500',
+    story:
+      'After my knee injury I could barely walk. Proper diagnosis, timely treatment and guided physiotherapy got me back on my feet within weeks.'
+  },
+  {
+    name: 'Fatima Begum',
+    place: 'Deva Road, Lucknow',
+    dept: 'Ophthalmology (Eye Care)',
+    grad: 'from-sky-500 to-cyan-500',
+    story:
+      'My mother’s cataract evaluation was quick and well explained. The TPA desk handled the insurance paperwork so we did not have to run around.'
+  }
+];
+
+const FAQS = [
+  {
+    q: 'What are the OPD timings?',
+    a: 'General OPD runs from 9:00 AM to 5:00 PM, with individual specialist timings listed in our Specialists directory. Emergency and trauma care is available 24×7.'
+  },
+  {
+    q: 'How do I get admitted in an emergency?',
+    a: 'Come directly to the Emergency & Trauma entrance or call our 24×7 helpline at +91 98390-00000. Our triage team will begin treatment immediately; formalities can be completed afterwards.'
+  },
+  {
+    q: 'Which documents are needed for cashless insurance?',
+    a: 'Please carry your health insurance card or e-card, a valid photo ID, and the policy number. Our TPA helpdesk will coordinate pre-authorisation with your insurer.'
+  },
+  {
+    q: 'How and when can I collect my lab reports?',
+    a: 'Most routine pathology and imaging reports are ready the same day. Collect them from the diagnostics counter with your OPD slip or Booking ID.'
+  }
+];
+
 const STAFF_AUTH = {
   id: 'ADMIN-JI',
   pin: '2026'
@@ -219,7 +320,15 @@ const statusStyle = (status) =>
     ? 'bg-rose-100 text-rose-700 ring-1 ring-rose-200'
     : 'bg-amber-100 text-amber-700 ring-1 ring-amber-200';
 
-const AdyantLogo = ({ compact = false, light = false }) => (
+const gradText =
+  'bg-gradient-to-r from-[#1D63DC] to-[#0EA5E9] bg-clip-text text-transparent';
+
+const inputCls =
+  'w-full px-3.5 py-2.5 text-sm bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1D63DC] focus:ring-4 focus:ring-blue-500/10 transition';
+
+const todayISO = () => new Date().toISOString().split('T')[0];
+
+const AdyantLogo = ({ compact = false }) => (
   <div className="flex items-center gap-3 select-none">
     <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#0B1F44]/15 bg-gradient-to-br from-white via-blue-50 to-sky-100 shadow-md shadow-blue-900/10">
       <svg viewBox="0 0 64 64" className="h-8 w-8">
@@ -233,7 +342,7 @@ const AdyantLogo = ({ compact = false, light = false }) => (
       </svg>
     </div>
     <div className="leading-tight">
-      <span className={`block text-sm font-extrabold tracking-tight sm:text-base ${light ? 'text-white' : 'text-[#0B1F44]'}`}>
+      <span className="block text-sm font-extrabold tracking-tight text-[#0B1F44] sm:text-base">
         ADYANT INSTITUTE
       </span>
       {!compact && (
@@ -242,6 +351,16 @@ const AdyantLogo = ({ compact = false, light = false }) => (
         </span>
       )}
     </div>
+  </div>
+);
+
+const SectionHead = ({ eyebrow, title, accent, sub }) => (
+  <div className="text-center max-w-2xl mx-auto mb-12">
+    <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#0EA5E9]">{eyebrow}</span>
+    <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0B1F44] mt-1 leading-tight">
+      {title} <span className={gradText}>{accent}</span>
+    </h2>
+    {sub && <p className="text-slate-500 text-sm mt-3">{sub}</p>}
   </div>
 );
 
@@ -280,16 +399,18 @@ export default function App() {
   const [deptFilter, setDeptFilter] = useState('All');
   const [doctorSearch, setDoctorSearch] = useState('');
   const [quickDept, setQuickDept] = useState('Gynecology & Obstetrics');
-  const [quickDate, setQuickDate] = useState(new Date().toISOString().split('T')[0]);
+  const [quickDate, setQuickDate] = useState(todayISO());
   const [copiedId, setCopiedId] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
+  const [openFaq, setOpenFaq] = useState(0);
 
   const [bookingForm, setBookingForm] = useState({
     patientName: '',
     phone: '',
     department: 'Gynecology & Obstetrics',
     doctor: 'Dr. Richa Mishra',
-    date: new Date().toISOString().split('T')[0]
+    date: todayISO(),
+    packageName: ''
   });
   const [generatedBooking, setGeneratedBooking] = useState(null);
 
@@ -311,6 +432,13 @@ export default function App() {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3000);
   };
+
+  const toastEl = toastMsg ? (
+    <div className="fixed bottom-5 right-5 z-[60] flex items-center gap-2 bg-gradient-to-r from-[#071530] to-[#0B1F44] text-white px-4 py-3 rounded-2xl shadow-2xl shadow-blue-950/40 border border-white/15 text-xs font-semibold">
+      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+      {toastMsg}
+    </div>
+  ) : null;
 
   const openAdminPortal = () => {
     if (isStaffLoggedIn) {
@@ -348,7 +476,12 @@ export default function App() {
     showToast('Admin Session Locked');
   };
 
-  const openBookingWithDept = (deptName = 'Gynecology & Obstetrics', docName = '', customDate = '') => {
+  const openBookingWithDept = (
+    deptName = 'Gynecology & Obstetrics',
+    docName = '',
+    customDate = '',
+    packageName = ''
+  ) => {
     const matchingDoc =
       docName ||
       doctors.find((d) => d.department === deptName && d.available)?.name ||
@@ -359,11 +492,18 @@ export default function App() {
       phone: '',
       department: deptName,
       doctor: matchingDoc,
-      date: customDate || new Date().toISOString().split('T')[0]
+      date: customDate || todayISO(),
+      packageName
     });
     setGeneratedBooking(null);
     setCopiedId(false);
     setBookingModalOpen(true);
+  };
+
+  const openTrack = () => {
+    setTrackQuery('');
+    setTrackedResults(null);
+    setTrackModalOpen(true);
   };
 
   const handleBookingSubmit = (e) => {
@@ -436,22 +576,11 @@ export default function App() {
 
   const visibleDoctors = doctors.filter((doc) => {
     const matchesDept = deptFilter === 'All' || doc.department === deptFilter;
+    const s = doctorSearch.toLowerCase();
     const matchesText =
-      doc.name.toLowerCase().includes(doctorSearch.toLowerCase()) ||
-      doc.department.toLowerCase().includes(doctorSearch.toLowerCase());
+      doc.name.toLowerCase().includes(s) || doc.department.toLowerCase().includes(s);
     return matchesDept && matchesText;
   });
-
-  const Toast = () =>
-    toastMsg ? (
-      <div className="fixed bottom-5 right-5 z-[60] flex items-center gap-2 bg-gradient-to-r from-[#071530] to-[#0B1F44] text-white px-4 py-3 rounded-2xl shadow-2xl shadow-blue-950/40 border border-white/15 text-xs font-semibold">
-        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-        {toastMsg}
-      </div>
-    ) : null;
-
-  const inputCls =
-    'w-full px-3.5 py-2.5 text-sm bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1D63DC] focus:ring-4 focus:ring-blue-500/10 transition';
 
   if (viewMode === 'admin' && isStaffLoggedIn) {
     const filteredAppointments = appointments.filter((app) => {
@@ -497,7 +626,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[#F3F7FC] flex flex-col lg:flex-row relative">
         <div className="pointer-events-none absolute top-0 right-0 w-[700px] h-[500px] bg-[radial-gradient(circle_at_center,rgba(14,165,233,0.14),transparent_65%)]" />
-        <Toast />
+        {toastEl}
 
         <aside className="relative w-full lg:w-72 bg-gradient-to-b from-[#071530] via-[#0B1F44] to-[#102A5C] text-white flex flex-col justify-between p-5 shrink-0 shadow-2xl shadow-blue-950/30">
           <div>
@@ -545,7 +674,7 @@ export default function App() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/90 backdrop-blur-xl p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-xl shadow-blue-950/5 mb-6">
             <div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B1F44]">
-                Reception & <span className="bg-gradient-to-r from-[#1D63DC] to-[#0EA5E9] bg-clip-text text-transparent">Admin Control</span>
+                Reception & <span className={gradText}>Admin Control</span>
               </h1>
               <p className="text-xs sm:text-sm text-slate-500">
                 Deva Road, Chinhat, Lucknow • Live OPD & Appointment Desk
@@ -616,6 +745,9 @@ export default function App() {
                           <td className="py-3.5 px-4">
                             <p className="font-medium text-slate-800">{item.doctor}</p>
                             <p className="text-xs text-slate-500">{item.department}</p>
+                            {item.packageName && (
+                              <p className="text-[11px] font-semibold text-[#0EA5E9]">{item.packageName}</p>
+                            )}
                           </td>
                           <td className="py-3.5 px-4 text-slate-600">{item.date}</td>
                           <td className="py-3.5 px-4">
@@ -688,7 +820,12 @@ export default function App() {
                           <p className="font-semibold text-[#0B1F44]">{item.patientName}</p>
                           <p className="text-xs text-slate-500">{item.phone}</p>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600">{item.department}</td>
+                        <td className="py-3.5 px-4 text-slate-600">
+                          {item.department}
+                          {item.packageName && (
+                            <p className="text-[11px] font-semibold text-[#0EA5E9]">{item.packageName}</p>
+                          )}
+                        </td>
                         <td className="py-3.5 px-4 font-medium text-slate-800">{item.doctor}</td>
                         <td className="py-3.5 px-4 text-slate-600">{item.date}</td>
                         <td className="py-3.5 px-4">
@@ -854,15 +991,22 @@ export default function App() {
     );
   }
 
+  const bookingDoctors = (() => {
+    const deptDocs = doctors.filter((d) => d.available && d.department === bookingForm.department);
+    return deptDocs.length > 0 ? deptDocs : doctors.filter((d) => d.available);
+  })();
+
+  const staffBtnLabel = isStaffLoggedIn ? 'Admin Dashboard →' : 'Staff Login →';
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F3F7FC] relative overflow-x-hidden">
       <div className="pointer-events-none absolute top-0 left-0 w-full h-[900px] bg-[radial-gradient(ellipse_at_top_left,rgba(29,99,220,0.16),transparent_55%),radial-gradient(ellipse_at_top_right,rgba(14,165,233,0.16),transparent_50%)]" />
-      <div className="pointer-events-none absolute top-[1400px] -right-40 w-[600px] h-[600px] rounded-full bg-sky-300/15 blur-3xl" />
-      <div className="pointer-events-none absolute top-[2400px] -left-40 w-[600px] h-[600px] rounded-full bg-blue-400/10 blur-3xl" />
+      <div className="pointer-events-none absolute top-[1500px] -right-40 w-[600px] h-[600px] rounded-full bg-sky-300/15 blur-3xl" />
+      <div className="pointer-events-none absolute top-[3200px] -left-40 w-[600px] h-[600px] rounded-full bg-blue-400/10 blur-3xl" />
 
-      <Toast />
+      {toastEl}
 
-      <div className="relative z-50 bg-gradient-to-r from-[#050f24] via-[#0B1F44] to-[#143272] text-blue-100 text-xs py-2.5 px-4 border-b border-white/10">
+      <div className="relative z-50 bg-gradient-to-r from-[#061229] via-[#0B1F44] to-[#132E63] text-blue-100 text-xs py-2.5 px-4 border-b border-white/10">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#C82333] to-rose-600 text-white font-bold px-3 py-1 rounded-full shadow-lg shadow-rose-900/40">
@@ -871,7 +1015,7 @@ export default function App() {
             </span>
             <span className="hidden md:inline-flex items-center gap-1.5 text-slate-200">
               <MapPin className="w-3.5 h-3.5 text-sky-400" />
-              Deva Road, Chinhat, Goila, Lucknow
+              Deva Road, Chinhat, Lucknow
             </span>
           </div>
           <div className="flex items-center gap-3 font-medium">
@@ -884,7 +1028,7 @@ export default function App() {
               className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-[#0B1F44] px-4 py-1.5 rounded-full font-extrabold transition shadow-lg shadow-amber-500/30 ring-1 ring-white/30"
             >
               <Lock className="w-3.5 h-3.5" />
-              {isStaffLoggedIn ? 'Admin Dashboard →' : 'Staff Login →'}
+              {staffBtnLabel}
             </button>
           </div>
         </div>
@@ -899,13 +1043,15 @@ export default function App() {
           <ul className="hidden lg:flex items-center gap-1 text-sm font-semibold text-[#0B1F44]">
             {[
               ['#home', 'Home'],
-              ['#about', 'About & Leadership'],
+              ['#about', 'About'],
               ['#departments', 'Departments'],
+              ['#packages', 'Health Packages'],
               ['#doctors', 'Specialists'],
+              ['#insurance', 'Insurance & FAQs'],
               ['#contact', 'Contact']
             ].map(([href, label]) => (
               <li key={href}>
-                <a href={href} className="px-3.5 py-2 rounded-full hover:bg-blue-50 hover:text-[#1D63DC] transition">
+                <a href={href} className="px-3 py-2 rounded-full hover:bg-blue-50 hover:text-[#1D63DC] transition">
                   {label}
                 </a>
               </li>
@@ -914,11 +1060,7 @@ export default function App() {
 
           <div className="hidden sm:flex items-center gap-2.5">
             <button
-              onClick={() => {
-                setTrackQuery('');
-                setTrackedResults(null);
-                setTrackModalOpen(true);
-              }}
+              onClick={openTrack}
               className="px-4 py-2 rounded-full text-xs font-bold bg-[#EEF5FF] text-[#1D63DC] hover:bg-blue-100 border border-blue-200/60 transition"
             >
               Track Status
@@ -941,18 +1083,24 @@ export default function App() {
 
         {mobileMenu && (
           <div className="lg:hidden max-w-7xl mx-auto mt-2 bg-white/95 backdrop-blur-xl rounded-3xl p-5 shadow-2xl border border-slate-100 space-y-3">
-            <a href="#home" onClick={() => setMobileMenu(false)} className="block py-1.5 font-semibold">Home</a>
-            <a href="#about" onClick={() => setMobileMenu(false)} className="block py-1.5 font-semibold">About & Leadership</a>
-            <a href="#departments" onClick={() => setMobileMenu(false)} className="block py-1.5 font-semibold">Departments</a>
-            <a href="#doctors" onClick={() => setMobileMenu(false)} className="block py-1.5 font-semibold">Specialists</a>
-            <a href="#contact" onClick={() => setMobileMenu(false)} className="block py-1.5 font-semibold">Contact</a>
+            {[
+              ['#home', 'Home'],
+              ['#about', 'About & Leadership'],
+              ['#departments', 'Departments'],
+              ['#packages', 'Health Packages'],
+              ['#doctors', 'Specialists'],
+              ['#insurance', 'Insurance & FAQs'],
+              ['#contact', 'Contact']
+            ].map(([href, label]) => (
+              <a key={href} href={href} onClick={() => setMobileMenu(false)} className="block py-1.5 font-semibold">
+                {label}
+              </a>
+            ))}
             <div className="pt-2 flex flex-wrap gap-2">
               <button
                 onClick={() => {
                   setMobileMenu(false);
-                  setTrackQuery('');
-                  setTrackedResults(null);
-                  setTrackModalOpen(true);
+                  openTrack();
                 }}
                 className="flex-1 py-2.5 rounded-full text-xs font-bold bg-[#EEF5FF] text-[#1D63DC]"
               >
@@ -976,7 +1124,7 @@ export default function App() {
               className="w-full py-2.5 rounded-full text-xs font-extrabold bg-gradient-to-r from-amber-400 to-orange-400 text-[#0B1F44] inline-flex items-center justify-center gap-1.5"
             >
               <Lock className="w-3.5 h-3.5" />
-              {isStaffLoggedIn ? 'Admin Dashboard →' : 'Staff Login →'}
+              {staffBtnLabel}
             </button>
           </div>
         )}
@@ -1021,24 +1169,21 @@ export default function App() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-3">
-              <span className="inline-flex items-center gap-2 bg-white/70 backdrop-blur-xl px-4 py-2 rounded-2xl border border-white shadow-xl shadow-blue-950/5 text-xs font-bold text-[#0B1F44] ring-1 ring-slate-200/60">
-                <span className="p-1.5 rounded-lg bg-gradient-to-br from-[#1D63DC] to-[#0EA5E9] text-white">
-                  <ShieldCheck className="w-3.5 h-3.5" />
+              {[
+                [ShieldCheck, 'NABH Protocol', 'from-[#1D63DC] to-[#0EA5E9]'],
+                [Activity, '24×7 ICU', 'from-rose-500 to-red-600'],
+                [Award, 'Cashless TPA', 'from-emerald-500 to-teal-600']
+              ].map(([Icon, label, grad]) => (
+                <span
+                  key={label}
+                  className="inline-flex items-center gap-2 bg-white/70 backdrop-blur-xl px-4 py-2 rounded-2xl border border-white shadow-xl shadow-blue-950/5 text-xs font-bold text-[#0B1F44] ring-1 ring-slate-200/60 hover:-translate-y-0.5 transition"
+                >
+                  <span className={`p-1.5 rounded-lg bg-gradient-to-br ${grad} text-white`}>
+                    <Icon className="w-3.5 h-3.5" />
+                  </span>
+                  {label}
                 </span>
-                NABH Protocol
-              </span>
-              <span className="inline-flex items-center gap-2 bg-white/70 backdrop-blur-xl px-4 py-2 rounded-2xl border border-white shadow-xl shadow-blue-950/5 text-xs font-bold text-[#0B1F44] ring-1 ring-slate-200/60">
-                <span className="p-1.5 rounded-lg bg-gradient-to-br from-rose-500 to-red-600 text-white">
-                  <Activity className="w-3.5 h-3.5" />
-                </span>
-                24×7 ICU
-              </span>
-              <span className="inline-flex items-center gap-2 bg-white/70 backdrop-blur-xl px-4 py-2 rounded-2xl border border-white shadow-xl shadow-blue-950/5 text-xs font-bold text-[#0B1F44] ring-1 ring-slate-200/60">
-                <span className="p-1.5 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
-                  <Award className="w-3.5 h-3.5" />
-                </span>
-                Cashless TPA
-              </span>
+              ))}
             </div>
           </div>
 
@@ -1126,14 +1271,14 @@ export default function App() {
         </div>
       </section>
 
-      <section className="relative z-10 py-10 px-4">
+      <section className="relative z-10 py-12 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-8">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#0EA5E9]">Always Ready</span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F44] mt-1">
-              24×7 Patient Care & <span className="text-[#1D63DC]">Diagnostics</span>
-            </h2>
-          </div>
+          <SectionHead
+            eyebrow="Always Ready"
+            title="24×7 Critical Care &"
+            accent="Patient Facilities"
+            sub="Round-the-clock emergency response, diagnostics and pharmacy support on one campus."
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {PATIENT_SERVICES.map((srv) => {
               const Icon = srv.icon;
@@ -1155,42 +1300,59 @@ export default function App() {
       </section>
 
       <section id="about" className="relative z-10 py-16 px-4 bg-white border-y border-slate-200/60">
-        <div className="max-w-7xl mx-auto space-y-14">
+        <div className="max-w-7xl mx-auto space-y-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-5">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl shadow-blue-950/15 border border-slate-100">
                 <img
                   src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=900&q=80"
                   alt="Adyant Hospital Infrastructure"
-                  className="w-full h-80 object-cover"
+                  className="w-full h-96 object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#071530]/50 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#071530]/60 to-transparent" />
                 <div className="absolute top-4 left-4 bg-[#0B1F44]/90 backdrop-blur-md text-white px-4 py-2 rounded-2xl text-xs font-bold shadow-lg border border-white/10">
                   20+ Years Clinical Legacy
+                </div>
+                <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-xl rounded-2xl p-3.5 grid grid-cols-3 text-center shadow-xl">
+                  <div>
+                    <p className="text-base font-extrabold text-[#1D63DC]">300+</p>
+                    <p className="text-[10px] font-semibold text-slate-500">Beds</p>
+                  </div>
+                  <div className="border-x border-slate-200">
+                    <p className="text-base font-extrabold text-[#0B1F44]">Modular</p>
+                    <p className="text-[10px] font-semibold text-slate-500">Operation Theatres</p>
+                  </div>
+                  <div>
+                    <p className="text-base font-extrabold text-[#C82333]">ICU</p>
+                    <p className="text-[10px] font-semibold text-slate-500">Ventilator Ready</p>
+                  </div>
                 </div>
               </div>
             </div>
 
             <div className="lg:col-span-7 space-y-4">
               <span className="text-xs font-bold uppercase tracking-wider text-[#0EA5E9]">About Institution</span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0B1F44]">
-                Welcome to <span className="bg-gradient-to-r from-[#1D63DC] to-[#0EA5E9] bg-clip-text text-transparent">Adyant Institute</span> of Medical Science
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0B1F44] leading-tight">
+                Welcome to <span className={gradText}>Adyant Institute</span> of Medical Science
               </h2>
               <p className="text-slate-600 leading-relaxed">
                 Located near Uptron Chauraha on Deva Road, Chinhat, Adyant Institute of Medical Science combines accessible multi-speciality hospital care with modern medical training and diagnostics. Our campus features modular operation theatres, intensive care units, in-house pathology, and round-the-clock pharmacy support.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 {[
                   [Building2, 'Eco-Friendly Campus', 'Spacious, hygienic wards & green recovery zones.'],
-                  [Award, 'Modern Diagnostics', 'Digital X-Ray, ultrasound & automated pathology lab.'],
+                  [Syringe, 'Modular OT Complex', 'Infection-controlled operation theatres for safer surgeries.'],
+                  [Bed, 'Intensive Care Units', 'Monitored ICU beds with ventilator and critical-care support.'],
                   [Users, 'Patient-First Team', 'Dedicated nursing & specialist doctors on duty.']
                 ].map(([Icon, title, text]) => (
-                  <div key={title} className="p-4 rounded-2xl bg-gradient-to-br from-[#F6F9FC] to-white border border-slate-200/80 shadow-lg shadow-blue-950/5 hover:border-[#1D63DC]/40 hover:-translate-y-1 transition">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1D63DC] to-[#0EA5E9] text-white flex items-center justify-center mb-2.5 shadow-md shadow-blue-600/25">
+                  <div key={title} className="p-4 rounded-2xl bg-gradient-to-br from-[#F6F9FC] to-white border border-slate-200/80 shadow-lg shadow-blue-950/5 hover:border-[#1D63DC]/40 hover:-translate-y-1 transition flex gap-3">
+                    <div className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-[#1D63DC] to-[#0EA5E9] text-white flex items-center justify-center shadow-md shadow-blue-600/25">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <h4 className="font-bold text-sm text-[#0B1F44]">{title}</h4>
-                    <p className="text-xs text-slate-500 mt-1">{text}</p>
+                    <div>
+                      <h4 className="font-bold text-sm text-[#0B1F44]">{title}</h4>
+                      <p className="text-xs text-slate-500 mt-1">{text}</p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1213,6 +1375,18 @@ export default function App() {
               <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
                 With over two decades of clinical leadership across premier medical institutions in Lucknow, Dr. Richa Mishra founded Adyant Institute of Medical Science with a clear mission: bringing ethical, affordable, and high-precision healthcare to families in Chinhat, Gomti Nagar Extension, and surrounding regions.
               </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                {[
+                  ['Vision', 'Ethical, affordable and precise care for every family.'],
+                  ['Expertise', 'Gynecology, obstetrics and high-risk pregnancy care.'],
+                  ['Commitment', 'Patient-first treatment with transparent billing.']
+                ].map(([t, d]) => (
+                  <div key={t} className="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5">
+                    <p className="text-xs font-extrabold text-sky-300 uppercase tracking-wide">{t}</p>
+                    <p className="text-xs text-slate-200 mt-1 leading-relaxed">{d}</p>
+                  </div>
+                ))}
+              </div>
               <div className="flex flex-wrap gap-2.5 pt-1">
                 <span className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white">20+ Yrs Experience</span>
                 <span className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white">Gynecology & Obstetrics</span>
@@ -1229,7 +1403,7 @@ export default function App() {
               <img
                 src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=700&q=80"
                 alt="Dr. Richa Mishra"
-                className="relative w-full h-72 object-cover rounded-3xl shadow-2xl border-2 border-white/80"
+                className="relative w-full h-80 object-cover rounded-3xl shadow-2xl border-2 border-white/80"
               />
             </div>
           </div>
@@ -1238,15 +1412,12 @@ export default function App() {
 
       <section id="departments" className="relative z-10 py-16 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#0EA5E9]">Clinical Specialities</span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0B1F44] mt-1">
-              Our Dedicated <span className="bg-gradient-to-r from-[#1D63DC] to-[#0EA5E9] bg-clip-text text-transparent">Medical Departments</span>
-            </h2>
-            <p className="text-slate-500 text-sm mt-2">
-              Select a department to consult with our senior specialists or schedule a same-day OPD visit.
-            </p>
-          </div>
+          <SectionHead
+            eyebrow="Clinical Specialities"
+            title="Our Dedicated"
+            accent="Medical Departments"
+            sub="Select a department to consult with our senior specialists or schedule a same-day OPD visit."
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {DEPARTMENTS.map((dept) => {
@@ -1261,7 +1432,14 @@ export default function App() {
                       <IconComponent className="w-6 h-6" />
                     </div>
                     <h3 className="text-lg font-extrabold text-[#0B1F44] mb-2">{dept.title}</h3>
-                    <p className="text-sm text-slate-500 leading-relaxed mb-6">{dept.desc}</p>
+                    <p className="text-sm text-slate-500 leading-relaxed mb-4">{dept.desc}</p>
+                    <div className="flex flex-wrap gap-1.5 mb-6">
+                      {dept.tags.map((t) => (
+                        <span key={t} className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                   <button
                     onClick={() => openBookingWithDept(dept.title)}
@@ -1294,17 +1472,84 @@ export default function App() {
         </div>
       </section>
 
-      <section id="doctors" className="relative z-10 py-16 px-4 bg-white">
+      <section id="packages" className="relative z-10 py-16 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#0EA5E9]">OPD Schedule & Panel</span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0B1F44] mt-1">
-              Meet Our <span className="bg-gradient-to-r from-[#1D63DC] to-[#0EA5E9] bg-clip-text text-transparent">Senior Specialists</span>
-            </h2>
-            <p className="text-slate-500 text-sm mt-2">
-              Filter by speciality or search doctor name—live OPD status synced with reception.
-            </p>
+          <SectionHead
+            eyebrow="Preventive Care"
+            title="Preventive Health"
+            accent="Checkup Packages"
+            sub="Catch problems early with curated screening packages, reports delivered the same day."
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {HEALTH_PACKAGES.map((pkg) => {
+              const featured = pkg.tag === 'Most Popular';
+              return (
+                <div
+                  key={pkg.name}
+                  className={`relative rounded-3xl p-6 border flex flex-col justify-between hover:-translate-y-2 transition-all duration-300 ${
+                    featured
+                      ? 'bg-gradient-to-br from-[#071530] via-[#0B1F44] to-[#163B7A] text-white border-transparent shadow-2xl shadow-blue-950/30'
+                      : 'bg-white border-slate-200/80 shadow-xl shadow-blue-950/5'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${pkg.grad} text-white flex items-center justify-center shadow-lg`}>
+                        <ClipboardList className="w-5 h-5" />
+                      </div>
+                      <span
+                        className={`text-[11px] font-bold px-3 py-1 rounded-full ${
+                          featured ? 'bg-amber-400 text-[#0B1F44]' : 'bg-blue-50 text-[#1D63DC]'
+                        }`}
+                      >
+                        {pkg.tag}
+                      </span>
+                    </div>
+                    <h3 className={`text-lg font-extrabold leading-snug ${featured ? 'text-white' : 'text-[#0B1F44]'}`}>
+                      {pkg.name}
+                    </h3>
+                    <p className={`text-xs font-semibold mt-1 ${featured ? 'text-sky-300' : 'text-[#0EA5E9]'}`}>
+                      {pkg.tests}+ Tests & Screenings
+                    </p>
+                    <div className="flex items-end gap-2 mt-4">
+                      <span className={`text-3xl font-extrabold ${featured ? 'text-white' : 'text-[#0B1F44]'}`}>{pkg.price}</span>
+                      <span className={`text-sm line-through mb-1 ${featured ? 'text-slate-400' : 'text-slate-400'}`}>{pkg.old}</span>
+                    </div>
+                    <ul className="mt-5 space-y-2.5">
+                      {pkg.features.map((f) => (
+                        <li key={f} className={`flex items-start gap-2 text-sm ${featured ? 'text-slate-200' : 'text-slate-600'}`}>
+                          <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${featured ? 'text-sky-300' : 'text-emerald-500'}`} />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <button
+                    onClick={() => openBookingWithDept(pkg.dept, '', '', pkg.name)}
+                    className={`mt-6 w-full py-3 rounded-full text-sm font-bold transition ${
+                      featured
+                        ? 'bg-gradient-to-r from-[#1D63DC] to-[#0EA5E9] text-white shadow-lg shadow-blue-600/40 hover:opacity-95'
+                        : 'bg-[#0B1F44] hover:bg-[#1D63DC] text-white'
+                    }`}
+                  >
+                    Book Package
+                  </button>
+                </div>
+              );
+            })}
           </div>
+        </div>
+      </section>
+
+      <section id="doctors" className="relative z-10 py-16 px-4 bg-white border-y border-slate-200/60">
+        <div className="max-w-7xl mx-auto">
+          <SectionHead
+            eyebrow="OPD Schedule & Panel"
+            title="Meet Our"
+            accent="Senior Specialists"
+            sub="Filter by speciality or search doctor name. Live OPD status synced with reception."
+          />
 
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8 bg-gradient-to-r from-[#F3F7FC] to-white p-3 rounded-2xl border border-slate-200/80 shadow-lg shadow-blue-950/5">
             <div className="flex flex-wrap gap-1.5 w-full md:w-auto">
@@ -1419,8 +1664,148 @@ export default function App() {
         </div>
       </section>
 
+      <section id="insurance" className="relative z-10 py-16 px-4">
+        <div className="max-w-7xl mx-auto space-y-16">
+          <div>
+            <SectionHead
+              eyebrow="Cashless Treatment"
+              title="Insurance & TPA"
+              accent="Partners"
+              sub="Bring your policy card. Our TPA helpdesk coordinates approvals for a hassle-free admission."
+            />
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+              {INSURANCE_PARTNERS.map((p) => (
+                <div
+                  key={p}
+                  className="bg-white rounded-2xl border border-slate-200/80 shadow-xl shadow-blue-950/5 px-3 py-5 flex flex-col items-center gap-2 text-center hover:-translate-y-1 hover:border-[#1D63DC]/40 transition"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1D63DC] to-[#0EA5E9] text-white flex items-center justify-center shadow-md shadow-blue-600/25">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <p className="text-xs font-extrabold text-[#0B1F44]">{p}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <SectionHead
+              eyebrow="Patient Stories"
+              title="Recovery Journeys from"
+              accent="Our Patients"
+            />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {TESTIMONIALS.map((t) => (
+                <div
+                  key={t.name}
+                  className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xl shadow-blue-950/5 hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <Quote className="w-7 h-7 text-[#0EA5E9]/60" />
+                      <div className="flex gap-0.5">
+                        {[0, 1, 2, 3, 4].map((i) => (
+                          <Star key={i} className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-sm text-slate-600 leading-relaxed">{t.story}</p>
+                  </div>
+                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-3">
+                    <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${t.grad} text-white font-extrabold text-sm flex items-center justify-center shadow-lg`}>
+                      {t.name
+                        .split(' ')
+                        .map((n) => n[0])
+                        .join('')
+                        .slice(0, 2)}
+                    </div>
+                    <div>
+                      <p className="text-sm font-extrabold text-[#0B1F44]">{t.name}</p>
+                      <p className="text-[11px] text-slate-500">{t.place}</p>
+                      <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#1D63DC]">
+                        {t.dept}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="max-w-3xl mx-auto w-full">
+            <SectionHead eyebrow="Need Help?" title="Patient" accent="FAQs" />
+            <div className="space-y-3">
+              {FAQS.map((f, i) => {
+                const isOpen = openFaq === i;
+                return (
+                  <div
+                    key={f.q}
+                    className={`bg-white rounded-2xl border shadow-lg shadow-blue-950/5 overflow-hidden transition ${
+                      isOpen ? 'border-[#1D63DC]/40' : 'border-slate-200/80'
+                    }`}
+                  >
+                    <button
+                      onClick={() => setOpenFaq(isOpen ? -1 : i)}
+                      className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+                    >
+                      <span className="text-sm font-bold text-[#0B1F44]">{f.q}</span>
+                      <span
+                        className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center transition ${
+                          isOpen ? 'bg-gradient-to-br from-[#1D63DC] to-[#0EA5E9] text-white' : 'bg-slate-100 text-slate-500'
+                        }`}
+                      >
+                        {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="px-5 pb-5 text-sm text-slate-600 leading-relaxed">{f.a}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative z-10 px-4 pb-16">
+        <div className="max-w-7xl mx-auto relative overflow-hidden rounded-[32px] bg-gradient-to-r from-[#7f1020] via-[#C82333] to-[#e11d48] text-white p-8 sm:p-10 shadow-2xl shadow-rose-900/30 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-white/15 blur-3xl" />
+          <div className="relative flex items-start gap-4">
+            <div className="w-14 h-14 shrink-0 rounded-2xl bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center">
+              <Siren className="w-7 h-7 animate-pulse" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-rose-100">24×7 Ambulance & Emergency Helpline</p>
+              <h3 className="text-2xl sm:text-3xl font-extrabold mt-1">Emergency? Call us right now.</h3>
+              <p className="text-sm text-rose-50 mt-1.5 max-w-xl">
+                Trauma team, ICU and ambulance support are always on standby at Deva Road, Chinhat.
+              </p>
+            </div>
+          </div>
+          <div className="relative flex flex-wrap gap-3">
+            <a
+              href="tel:+919839000000"
+              className="inline-flex items-center gap-2 bg-white text-[#9E1B2B] px-6 py-3.5 rounded-full font-extrabold text-sm shadow-xl hover:-translate-y-0.5 transition"
+            >
+              <Phone className="w-4 h-4" />
+              +91 98390-00000
+            </a>
+            <a
+              href="https://wa.me/919839000000"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 text-white px-6 py-3.5 rounded-full font-bold text-sm transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp Us
+            </a>
+          </div>
+        </div>
+      </section>
+
       <footer id="contact" className="relative z-10 bg-gradient-to-b from-[#0B1F44] to-[#050f24] text-slate-300 pt-14 pb-8 px-4 mt-auto">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-white/10">
           <div className="space-y-4">
             <div className="bg-white inline-block p-3 rounded-2xl shadow-lg">
               <AdyantLogo />
@@ -1431,33 +1816,62 @@ export default function App() {
           </div>
 
           <div>
-            <h4 className="text-white font-bold mb-4">Quick Navigation</h4>
+            <h4 className="text-white font-bold mb-4">Quick Links</h4>
             <ul className="space-y-2 text-sm">
               <li><a href="#home" className="hover:text-white">Home</a></li>
               <li><a href="#about" className="hover:text-white">About & Dr. Richa Mishra</a></li>
               <li><a href="#departments" className="hover:text-white">Medical Departments</a></li>
+              <li><a href="#packages" className="hover:text-white">Health Packages</a></li>
               <li><a href="#doctors" className="hover:text-white">Doctors OPD Panel</a></li>
-              <li className="pt-1">
-                <button
-                  onClick={openAdminPortal}
-                  className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-orange-400 text-[#0B1F44] px-4 py-2 rounded-full font-extrabold text-xs shadow-lg shadow-amber-500/20 hover:opacity-95 transition"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  {isStaffLoggedIn ? 'Admin Dashboard →' : 'Staff Login →'}
-                </button>
+              <li><a href="#insurance" className="hover:text-white">Insurance & FAQs</a></li>
+              <li>
+                <button onClick={openTrack} className="hover:text-white">Track Appointment</button>
               </li>
             </ul>
+          </div>
+
+          <div>
+            <h4 className="text-white font-bold mb-4">OPD & Visiting Hours</h4>
+            <ul className="space-y-2.5 text-sm">
+              <li className="flex items-center justify-between gap-3">
+                <span>General OPD</span>
+                <span className="text-white font-semibold">9 AM – 5 PM</span>
+              </li>
+              <li className="flex items-center justify-between gap-3">
+                <span>Specialist OPD</span>
+                <span className="text-white font-semibold">10 AM – 6 PM</span>
+              </li>
+              <li className="flex items-center justify-between gap-3">
+                <span>Diagnostics & Pharmacy</span>
+                <span className="text-white font-semibold">24×7</span>
+              </li>
+              <li className="flex items-center justify-between gap-3">
+                <span>Emergency & Trauma</span>
+                <span className="text-rose-300 font-semibold">24×7</span>
+              </li>
+            </ul>
+            <button
+              onClick={openAdminPortal}
+              className="mt-5 inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-orange-400 text-[#0B1F44] px-4 py-2 rounded-full font-extrabold text-xs shadow-lg shadow-amber-500/20 hover:opacity-95 transition"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              {isStaffLoggedIn ? 'Admin Dashboard →' : 'Staff Admin Login →'}
+            </button>
           </div>
 
           <div className="space-y-3 text-sm">
             <h4 className="text-white font-bold mb-4">Hospital Address</h4>
             <p className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-sky-400 shrink-0 mt-1" />
-              Goyla Anshik, Uptron Chauraha, Near Tata Telco, Deva Road, Chinhat, Lucknow, Uttar Pradesh 226019
+              Goyla Anshik, Uptron Chauraha, Deva Road, Chinhat, Lucknow, Uttar Pradesh 226019
             </p>
             <p className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-sky-400 shrink-0" />
               +91 98390-00000 (24×7 Helpline)
+            </p>
+            <p className="flex items-center gap-2.5">
+              <Mail className="w-4 h-4 text-sky-400 shrink-0" />
+              Reception desk assistance on WhatsApp
             </p>
           </div>
         </div>
@@ -1544,6 +1958,13 @@ export default function App() {
                 <span className="text-xs font-bold text-[#1D63DC] uppercase">Instant OPD Slip</span>
                 <h3 className="text-2xl font-extrabold text-[#0B1F44] mt-0.5 mb-4">Book Appointment</h3>
 
+                {bookingForm.packageName && (
+                  <div className="mb-4 flex items-center gap-2 p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs font-bold text-[#1D63DC]">
+                    <ClipboardList className="w-4 h-4" />
+                    Package: {bookingForm.packageName}
+                  </div>
+                )}
+
                 <form onSubmit={handleBookingSubmit} className="space-y-3.5">
                   <div>
                     <label className="block text-xs font-semibold text-slate-600 mb-1">Patient Full Name</label>
@@ -1600,13 +2021,11 @@ export default function App() {
                         onChange={(e) => setBookingForm({ ...bookingForm, doctor: e.target.value })}
                         className={inputCls}
                       >
-                        {doctors
-                          .filter((d) => d.available)
-                          .map((d) => (
-                            <option key={d.id} value={d.name}>
-                              {d.name}
-                            </option>
-                          ))}
+                        {bookingDoctors.map((d) => (
+                          <option key={d.id} value={d.name}>
+                            {d.name}
+                          </option>
+                        ))}
                       </select>
                     </div>
                     <div>
@@ -1656,6 +2075,9 @@ export default function App() {
                   <p className="text-xs text-slate-600 mt-2">
                     {generatedBooking.doctor} • {generatedBooking.date}
                   </p>
+                  {generatedBooking.packageName && (
+                    <p className="text-xs font-semibold text-[#0EA5E9] mt-1">{generatedBooking.packageName}</p>
+                  )}
                 </div>
                 <button
                   onClick={() => setBookingModalOpen(false)}
@@ -1732,3 +2154,4 @@ export default function App() {
     </div>
   );
 }
+```
