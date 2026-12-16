@@ -6,7 +6,6 @@ import {
   Calendar,
   Search,
   CheckCircle2,
-  XCircle,
   Stethoscope,
   HeartPulse,
   Eye,
@@ -31,7 +30,11 @@ import {
   Check,
   Sparkles,
   KeyRound,
-  AlertCircle
+  AlertCircle,
+  FileCheck2,
+  Microscope,
+  Ambulance,
+  BadgeCheck
 } from 'lucide-react';
 
 const INITIAL_DOCTORS = [
@@ -129,37 +132,60 @@ const DEPARTMENTS = [
     title: 'Gynecology & Obstetrics',
     desc: 'Comprehensive maternal care, high-risk pregnancy management, painless delivery, and women wellness.',
     icon: HeartPulse,
-    accent: 'from-rose-500/15 to-pink-500/5 text-rose-600'
+    accent: 'from-rose-500/15 to-pink-500/5 text-rose-600 border-rose-200/60'
   },
   {
     title: 'Orthopedics & Joint Care',
     desc: 'Advanced fracture management, joint replacement consultation, spine care, and sports injury rehabilitation.',
     icon: Bone,
-    accent: 'from-amber-500/15 to-orange-500/5 text-amber-600'
+    accent: 'from-amber-500/15 to-orange-500/5 text-amber-600 border-amber-200/60'
   },
   {
     title: 'Ophthalmology (Eye Care)',
     desc: 'Computerized vision testing, cataract evaluation, glaucoma screening, and complete ocular diagnostics.',
     icon: Eye,
-    accent: 'from-sky-500/15 to-cyan-500/5 text-sky-600'
+    accent: 'from-sky-500/15 to-cyan-500/5 text-sky-600 border-sky-200/60'
   },
   {
     title: 'General Medicine & Surgery',
     desc: '24x7 acute medical care, diabetes & hypertension management, and minimally invasive surgical procedures.',
     icon: Stethoscope,
-    accent: 'from-blue-600/15 to-indigo-500/5 text-[#1D63DC]'
+    accent: 'from-blue-600/15 to-indigo-500/5 text-[#1D63DC] border-blue-200/60'
   },
   {
     title: 'ENT (Ear, Nose & Throat)',
     desc: 'Microscopic ear examinations, sinusitis treatment, voice disorder therapy, and pediatric ENT care.',
     icon: Ear,
-    accent: 'from-violet-500/15 to-purple-500/5 text-violet-600'
+    accent: 'from-violet-500/15 to-purple-500/5 text-violet-600 border-violet-200/60'
   },
   {
     title: 'Dental & Oral Care',
     desc: 'Painless root canal treatments, cosmetic dentistry, implants, and preventive oral hygiene clinics.',
     icon: Smile,
-    accent: 'from-emerald-500/15 to-teal-500/5 text-emerald-600'
+    accent: 'from-emerald-500/15 to-teal-500/5 text-emerald-600 border-emerald-200/60'
+  }
+];
+
+const PATIENT_SERVICES = [
+  {
+    title: '24×7 Trauma & ICU',
+    desc: 'Rapid emergency triage, ventilator-equipped ICU beds, and round-the-clock critical care specialists.',
+    icon: Ambulance
+  },
+  {
+    title: 'NABL-Grade Diagnostics',
+    desc: 'Digital X-Ray, 4D Ultrasound, ECG, and automated pathology reports delivered same day.',
+    icon: Microscope
+  },
+  {
+    title: 'Cashless Insurance & TPA',
+    desc: 'Dedicated TPA helpdesk assisting with major health insurance panels and hassle-free approvals.',
+    icon: FileCheck2
+  },
+  {
+    title: 'In-House 24×7 Pharmacy',
+    desc: 'Genuine surgical supplies and prescribed medicines available inside the hospital campus.',
+    icon: BadgeCheck
   }
 ];
 
@@ -170,7 +196,7 @@ const STAFF_AUTH = {
 
 const AdyantLogo = ({ compact = false }) => (
   <div className="flex items-center gap-3 select-none">
-    <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#0B1F44]/15 bg-gradient-to-br from-white to-blue-50 shadow-sm">
+    <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#0B1F44]/15 bg-gradient-to-br from-white via-blue-50 to-indigo-50 shadow-sm">
       <svg viewBox="0 0 64 64" className="h-8 w-8">
         <ellipse
           cx="32"
@@ -246,6 +272,8 @@ export default function App() {
   const [trackModalOpen, setTrackModalOpen] = useState(false);
   const [deptFilter, setDeptFilter] = useState('All');
   const [doctorSearch, setDoctorSearch] = useState('');
+  const [quickDept, setQuickDept] = useState('Gynecology & Obstetrics');
+  const [quickDate, setQuickDate] = useState(new Date().toISOString().split('T')[0]);
   const [copiedId, setCopiedId] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
@@ -302,7 +330,7 @@ export default function App() {
       setViewMode('admin');
       showToast('Admin Portal Unlocked');
     } else {
-      setLoginError('Invalid Staff ID or Security PIN. Try ADMIN-ADY / 2026.');
+      setLoginError('Invalid Staff ID or Security PIN. Access denied.');
     }
   };
 
@@ -313,7 +341,11 @@ export default function App() {
     showToast('Admin Session Locked');
   };
 
-  const openBookingWithDept = (deptName = 'Gynecology & Obstetrics', docName = '') => {
+  const openBookingWithDept = (
+    deptName = 'Gynecology & Obstetrics',
+    docName = '',
+    customDate = ''
+  ) => {
     const matchingDoc =
       docName ||
       doctors.find((d) => d.department === deptName && d.available)?.name ||
@@ -324,7 +356,7 @@ export default function App() {
       phone: '',
       department: deptName,
       doctor: matchingDoc,
-      date: new Date().toISOString().split('T')[0]
+      date: customDate || new Date().toISOString().split('T')[0]
     });
     setGeneratedBooking(null);
     setCopiedId(false);
@@ -871,9 +903,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F9FC] relative overflow-x-hidden">
-      {/* Subtle Ambient Background Mesh */}
-      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[520px] bg-gradient-to-tr from-blue-500/10 via-sky-400/10 to-indigo-500/5 blur-3xl rounded-full" />
+    <div className="min-h-screen flex flex-col bg-[#F5F8FC] relative overflow-x-hidden">
+      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-tr from-blue-600/10 via-sky-400/10 to-indigo-500/5 blur-3xl rounded-full" />
 
       {toastMsg && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-[#0B1F44] text-white px-4 py-3 rounded-2xl shadow-2xl border border-white/15 text-xs font-semibold">
@@ -882,11 +913,10 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Emergency & Protected Admin Bar */}
-      <div className="relative z-10 bg-gradient-to-r from-[#071530] via-[#0B1F44] to-[#132E63] text-blue-100 text-xs py-2 px-4 border-b border-white/10">
+      <div className="relative z-10 bg-gradient-to-r from-[#061229] via-[#0B1F44] to-[#132E63] text-blue-100 text-xs py-2.5 px-4 border-b border-white/10">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 bg-[#C82333] text-white font-bold px-2.5 py-0.5 rounded-full shadow-sm">
+            <span className="inline-flex items-center gap-1.5 bg-[#C82333] text-white font-bold px-3 py-0.5 rounded-full shadow-sm">
               <Activity className="w-3.5 h-3.5 animate-pulse" />
               24×7 Emergency & Trauma
             </span>
@@ -902,7 +932,7 @@ export default function App() {
             </a>
             <button
               onClick={openAdminPortal}
-              className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white px-3 py-1 rounded-full font-bold transition border border-white/15"
+              className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white px-3.5 py-1 rounded-full font-bold transition border border-white/15"
             >
               <Lock className="w-3 h-3 text-amber-300" />
               {isStaffLoggedIn ? 'Open Admin Panel →' : 'Staff Login →'}
@@ -911,9 +941,8 @@ export default function App() {
         </div>
       </div>
 
-      {/* Capsule Floating Glass Navbar */}
       <header className="sticky top-3 z-40 px-4">
-        <nav className="max-w-7xl mx-auto bg-white/80 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5 rounded-full px-5 py-2.5 flex items-center justify-between">
+        <nav className="max-w-7xl mx-auto bg-white/85 backdrop-blur-xl border border-white shadow-xl shadow-slate-900/5 rounded-full px-5 py-2.5 flex items-center justify-between">
           <a href="#home">
             <AdyantLogo />
           </a>
@@ -983,16 +1012,15 @@ export default function App() {
         )}
       </header>
 
-      {/* Hero Section */}
-      <section id="home" className="relative z-10 pt-10 pb-16 px-4">
+      <section id="home" className="relative z-10 pt-10 pb-12 px-4">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md text-[#1D63DC] px-4 py-1.5 rounded-full text-xs font-bold shadow-sm border border-blue-100">
+            <div className="inline-flex items-center gap-2 bg-white/95 backdrop-blur-md text-[#1D63DC] px-4 py-1.5 rounded-full text-xs font-bold shadow-sm border border-blue-100">
               <ShieldCheck className="w-4 h-4" />
               Trusted Multi-Speciality Care & Medical Science • Lucknow
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-[#0B1F44] leading-[1.12] tracking-tight">
+            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-[#0B1F44] leading-[1.1] tracking-tight">
               Compassionate Healthcare &{' '}
               <span className="bg-gradient-to-r from-[#1D63DC] via-[#2563EB] to-[#0EA5E9] bg-clip-text text-transparent">
                 Advanced Medical
@@ -1020,17 +1048,16 @@ export default function App() {
               </a>
             </div>
 
-            {/* Trust Micro-Pills */}
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-semibold text-slate-500">
-              <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200/70">
+            <div className="flex flex-wrap items-center gap-3 pt-2 text-xs font-semibold text-slate-600">
+              <span className="inline-flex items-center gap-1.5 bg-white/90 px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5 text-[#1D63DC]" />
                 Same-Day OPD Slip
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200/70">
+              <span className="inline-flex items-center gap-1.5 bg-white/90 px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-2xs">
                 <Clock className="w-3.5 h-3.5 text-emerald-600" />
                 24×7 ICU & Diagnostics
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200/70">
+              <span className="inline-flex items-center gap-1.5 bg-white/90 px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-2xs">
                 <Award className="w-3.5 h-3.5 text-amber-500" />
                 Cashless TPA Support
               </span>
@@ -1038,13 +1065,13 @@ export default function App() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative rounded-[28px] overflow-hidden bg-white/90 p-3 shadow-2xl shadow-blue-950/10 border border-white">
+            <div className="relative rounded-[30px] overflow-hidden bg-white p-3 shadow-2xl shadow-blue-950/10 border border-slate-100">
               <img
                 src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1000&q=80"
                 alt="Adyant Institute of Medical Science Campus"
-                className="w-full h-80 sm:h-96 object-cover rounded-[20px]"
+                className="w-full h-80 sm:h-96 object-cover rounded-[22px]"
               />
-              <div className="absolute top-6 right-6 bg-[#0B1F44]/90 backdrop-blur-md text-white px-3.5 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 shadow-lg">
+              <div className="absolute top-6 right-6 bg-[#0B1F44]/90 backdrop-blur-md text-white px-3.5 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-2 shadow-lg">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
                 OPD Open Today
               </div>
@@ -1065,9 +1092,75 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        {/* Glassmorphic Quick Appointment Bar */}
+        <div className="max-w-7xl mx-auto mt-10">
+          <div className="bg-white/90 backdrop-blur-xl rounded-3xl p-4 sm:p-5 shadow-xl shadow-slate-900/5 border border-white flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            <div className="flex items-center gap-3 px-2">
+              <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#1D63DC] flex items-center justify-center shrink-0">
+                <Calendar className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-extrabold text-[#0B1F44] uppercase tracking-wide">
+                  Quick OPD Desk
+                </p>
+                <p className="text-xs text-slate-500">Select speciality & preferred visit date</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+              <select
+                value={quickDept}
+                onChange={(e) => setQuickDept(e.target.value)}
+                className="px-4 py-2.5 text-xs font-semibold bg-[#F5F8FC] border border-slate-200 rounded-2xl text-[#0B1F44] focus:outline-none focus:border-[#1D63DC]"
+              >
+                {DEPARTMENTS.map((d) => (
+                  <option key={d.title} value={d.title}>
+                    {d.title}
+                  </option>
+                ))}
+              </select>
+
+              <input
+                type="date"
+                value={quickDate}
+                onChange={(e) => setQuickDate(e.target.value)}
+                className="px-4 py-2.5 text-xs font-semibold bg-[#F5F8FC] border border-slate-200 rounded-2xl text-[#0B1F44] focus:outline-none focus:border-[#1D63DC]"
+              />
+
+              <button
+                onClick={() => openBookingWithDept(quickDept, '', quickDate)}
+                className="px-5 py-2.5 rounded-2xl bg-[#0B1F44] hover:bg-[#1D63DC] text-white text-xs font-bold transition flex items-center justify-center gap-2"
+              >
+                Proceed to OPD Slip
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* About & Chairperson Section */}
+      {/* Patient Care & Facilities Strip */}
+      <section className="py-10 px-4">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {PATIENT_SERVICES.map((srv) => {
+            const Icon = srv.icon;
+            return (
+              <div
+                key={srv.title}
+                className="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition"
+              >
+                <div className="w-11 h-11 rounded-2xl bg-[#EEF5FF] text-[#1D63DC] flex items-center justify-center mb-3.5">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h3 className="font-extrabold text-sm text-[#0B1F44]">{srv.title}</h3>
+                <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">{srv.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       <section id="about" className="py-16 px-4 bg-white border-y border-slate-200/60">
         <div className="max-w-7xl mx-auto space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -1137,7 +1230,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* Departments Section */}
       <section id="departments" className="py-16 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -1162,7 +1254,7 @@ export default function App() {
                 >
                   <div>
                     <div
-                      className={`w-13 h-13 rounded-2xl bg-gradient-to-br ${dept.accent} flex items-center justify-center mb-5 group-hover:scale-105 transition`}
+                      className={`w-13 h-13 rounded-2xl bg-gradient-to-br ${dept.accent} border flex items-center justify-center mb-5 group-hover:scale-105 transition`}
                     >
                       <IconComponent className="w-6 h-6" />
                     </div>
@@ -1183,7 +1275,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* Stats Banner */}
       <section className="bg-gradient-to-r from-[#071530] via-[#0B1F44] to-[#163B7A] text-white py-12 px-4">
         <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
           <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
@@ -1205,7 +1296,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* Interactive Specialists Directory */}
       <section id="doctors" className="py-16 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-8">
@@ -1220,7 +1310,6 @@ export default function App() {
             </p>
           </div>
 
-          {/* Filter & Search Bar */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8 bg-[#F6F9FC] p-3 rounded-2xl border border-slate-200/70">
             <div className="flex flex-wrap gap-1.5 w-full md:w-auto">
               <button
@@ -1261,58 +1350,77 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visibleDoctors.map((doc) => (
-              <div
-                key={doc.id}
-                className="rounded-3xl p-6 bg-[#F8FAFC] border border-slate-200/80 hover:bg-white hover:shadow-xl hover:border-blue-200 transition-all duration-300 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-100/80 text-[#1D63DC]">
-                      {doc.department}
-                    </span>
-                    <span
-                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                        doc.available
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-rose-100 text-rose-700'
-                      }`}
-                    >
-                      {doc.available ? 'Available Today' : 'On Leave'}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-extrabold text-[#0B1F44]">{doc.name}</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">{doc.qualification}</p>
-                  <div className="mt-4 pt-3 border-t border-slate-200/70 text-xs text-slate-600 space-y-1.5">
-                    <p className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#1D63DC]" />
-                      OPD Timing: <strong>{doc.timing}</strong>
-                    </p>
-                    <p className="flex items-center gap-1.5">
-                      <Award className="w-3.5 h-3.5 text-[#1D63DC]" />
-                      Clinical Experience: <strong>{doc.experience}</strong>
-                    </p>
-                  </div>
-                </div>
+            {visibleDoctors.map((doc) => {
+              const initials = doc.name
+                .replace('Dr. ', '')
+                .split(' ')
+                .map((n) => n[0])
+                .join('')
+                .slice(0, 2);
 
-                <button
-                  disabled={!doc.available}
-                  onClick={() => openBookingWithDept(doc.department, doc.name)}
-                  className={`mt-5 w-full py-2.5 rounded-full text-xs font-bold transition ${
-                    doc.available
-                      ? 'bg-[#1D63DC] hover:bg-blue-700 text-white shadow-sm'
-                      : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                  }`}
+              return (
+                <div
+                  key={doc.id}
+                  className="rounded-3xl p-6 bg-[#F8FAFC] border border-slate-200/80 hover:bg-white hover:shadow-xl hover:border-blue-200 transition-all duration-300 flex flex-col justify-between"
                 >
-                  {doc.available ? 'Book Appointment' : 'Currently Unavailable'}
-                </button>
-              </div>
-            ))}
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-100/80 text-[#1D63DC]">
+                        {doc.department}
+                      </span>
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                          doc.available
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-rose-100 text-rose-700'
+                        }`}
+                      >
+                        {doc.available ? 'Available Today' : 'On Leave'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0B1F44] to-[#1D63DC] text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                        {initials}
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-extrabold text-[#0B1F44] leading-snug">
+                          {doc.name}
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">{doc.qualification}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-3.5 border-t border-slate-200/70 text-xs text-slate-600 space-y-1.5">
+                      <p className="flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#1D63DC]" />
+                        OPD Timing: <strong>{doc.timing}</strong>
+                      </p>
+                      <p className="flex items-center gap-1.5">
+                        <Award className="w-3.5 h-3.5 text-[#1D63DC]" />
+                        Clinical Experience: <strong>{doc.experience}</strong>
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    disabled={!doc.available}
+                    onClick={() => openBookingWithDept(doc.department, doc.name)}
+                    className={`mt-5 w-full py-2.5 rounded-full text-xs font-bold transition ${
+                      doc.available
+                        ? 'bg-[#1D63DC] hover:bg-blue-700 text-white shadow-sm'
+                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    }`}
+                  >
+                    {doc.available ? 'Book Appointment' : 'Currently Unavailable'}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
       <footer id="contact" className="bg-[#0B1F44] text-slate-300 pt-14 pb-8 px-4 mt-auto">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
           <div className="space-y-4">
@@ -1360,7 +1468,6 @@ export default function App() {
         </p>
       </footer>
 
-      {/* STAFF LOGIN SECURITY MODAL */}
       {loginModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#071530]/75 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-slate-100 relative">
@@ -1398,7 +1505,7 @@ export default function App() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. ADMIN-ADY"
+                  placeholder="Enter Staff ID"
                   value={staffIdInput}
                   onChange={(e) => setStaffIdInput(e.target.value)}
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1D63DC] uppercase"
@@ -1424,25 +1531,10 @@ export default function App() {
                 Unlock Admin Dashboard
               </button>
             </form>
-
-            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-              <span>Demo: ADMIN-ADY / 2026</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setStaffIdInput(STAFF_AUTH.id);
-                  setStaffPinInput(STAFF_AUTH.pin);
-                }}
-                className="font-bold text-[#1D63DC] hover:underline"
-              >
-                Auto-Fill Demo
-              </button>
-            </div>
           </div>
         </div>
       )}
 
-      {/* BOOKING MODAL */}
       {bookingModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#0B1F44]/65 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
@@ -1587,7 +1679,6 @@ export default function App() {
         </div>
       )}
 
-      {/* TRACK STATUS MODAL */}
       {trackModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#0B1F44]/65 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
