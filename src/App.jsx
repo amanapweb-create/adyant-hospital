@@ -164,7 +164,7 @@ const DEPARTMENTS = [
 ];
 
 const STAFF_AUTH = {
-  id: 'ADMIN-ADY',
+  id: 'ADMIN-JI',
   pin: '2026'
 };
 
