@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+const API_URL = import.meta.env.VITE_API_URL || 'https://adyant-hospital.onrender.com';
 import {
   Phone, MapPin, Clock, Calendar, Search, CheckCircle2, Stethoscope, HeartPulse, Eye, Bone, Ear, Smile,
   ShieldCheck, Award, Building2, Users, Menu, X, ArrowRight, LayoutDashboard, UserPlus, ExternalLink,
@@ -7,6 +8,8 @@ import {
   Pill, Smartphone, Zap, FlaskConical, ScanLine, Thermometer, ArrowUp, Download
 } from 'lucide-react';
 
+
+const API_URL = import.meta.env.VITE_API_URL || 'https://adyant-hospital.onrender.com';
 const INITIAL_DOCTORS = [
   { id: 'doc-1', name: 'Dr. Richa Mishra', qualification: 'MBBS, MS (Chairperson & Senior Consultant)', department: 'Gynecology & Obstetrics', timing: '10:00 AM - 02:00 PM', experience: '20+ Yrs', available: true },
   { id: 'doc-2', name: 'Dr. Arvind Verma', qualification: 'MBBS, MS (Orthopedics)', department: 'Orthopedics & Joint Care', timing: '11:00 AM - 04:00 PM', experience: '14+ Yrs', available: true },
