@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-const API_URL = import.meta.env.VITE_API_URL || 'https://adyant-hospital.onrender.com';
 import {
   Phone, MapPin, Clock, Calendar, Search, CheckCircle2, Stethoscope, HeartPulse, Eye, Bone, Ear, Smile,
   ShieldCheck, Award, Building2, Users, Menu, X, ArrowRight, LayoutDashboard, UserPlus, ExternalLink,
@@ -8,8 +7,9 @@ import {
   Pill, Smartphone, Zap, FlaskConical, ScanLine, Thermometer, ArrowUp, Download
 } from 'lucide-react';
 
-
 const API_URL = import.meta.env.VITE_API_URL || 'https://adyant-hospital.onrender.com';
+
+
 const INITIAL_DOCTORS = [
   { id: 'doc-1', name: 'Dr. Richa Mishra', qualification: 'MBBS, MS (Chairperson & Senior Consultant)', department: 'Gynecology & Obstetrics', timing: '10:00 AM - 02:00 PM', experience: '20+ Yrs', available: true },
   { id: 'doc-2', name: 'Dr. Arvind Verma', qualification: 'MBBS, MS (Orthopedics)', department: 'Orthopedics & Joint Care', timing: '11:00 AM - 04:00 PM', experience: '14+ Yrs', available: true },
@@ -283,6 +283,20 @@ export default function App() {
     localStorage.setItem('adyant_appointments', JSON.stringify(appointments));
   }, [appointments]);
 
+  useEffect(() => {
+    fetch(`${API_URL}/api/appointments`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data.appointments || data.data;
+        if (!Array.isArray(list)) throw new Error('Unexpected response format');
+        setAppointments(list.map((a) => ({ ...a, id: a.bookingId || a.id || a._id })));
+      })
+      .catch((err) => console.error('Failed to load appointments:', err));
+  }, []);
+
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [trackModalOpen, setTrackModalOpen] = useState(false);
   const [deptFilter, setDeptFilter] = useState('All');
@@ -419,7 +433,7 @@ export default function App() {
     setTrackModalOpen(true);
   };
 
-  const handleBookingSubmit = (e) => {
+  const handleBookingSubmit = async (e) => {
     e.preventDefault();
     const newId = `ADY-2026-${100 + appointments.length + 1}`;
     const entry = {
@@ -428,9 +442,29 @@ export default function App() {
       status: 'Pending',
       createdAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
     };
-    setAppointments([entry, ...appointments]);
-    setGeneratedBooking(entry);
-    showToast(`Booking ${newId} Requested`);
+    try {
+      const res = await fetch(`${API_URL}/api/appointments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: newId,
+          patientName: bookingForm.patientName,
+          phone: bookingForm.phone,
+          department: bookingForm.department,
+          doctor: bookingForm.doctor,
+          date: bookingForm.date,
+          packageName: bookingForm.packageName,
+          status: 'Pending'
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setAppointments((prev) => [entry, ...prev]);
+      setGeneratedBooking(entry);
+      showToast(`Booking ${newId} Requested`);
+    } catch (err) {
+      console.error('Booking failed:', err);
+      showToast('Booking failed. Please try again.');
+    }
   };
 
   const copyBookingId = (id) => {
