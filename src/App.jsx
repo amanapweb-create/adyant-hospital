@@ -1007,7 +1007,7 @@ export default function App() {
 
           <div className="hidden sm:flex items-center gap-2.5">
             <button onClick={openTrack} className="px-4 py-2 rounded-full text-xs font-bold bg-[#EEF5FF] text-[#1D63DC] hover:bg-blue-100 border border-blue-200/60 transition">
-              Track Status
+              Track Your Status
             </button>
             <button onClick={() => openBookingWithDept()} className="px-5 py-2.5 rounded-full text-xs font-bold bg-gradient-to-r from-[#1D63DC] to-[#0EA5E9] hover:shadow-lg hover:-translate-y-0.5 text-white shadow-md shadow-blue-600/30 transition">
               Book Appointment
